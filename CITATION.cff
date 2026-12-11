@@ -2,6 +2,9 @@ cff-version: 1.2.0
 message: "If you use this decision aid, please cite it as below."
 title: "EHPVO decision aid: a web-based tool for the surgical treatment of extrahepatic portal vein obstruction in children"
 version: 1.0.0
+doi: 10.5281/zenodo.25081874
+repository-code: "https://github.com/nhgsvj4z4t-tech/ehpvo-decision-aid"
+url: "https://nhgsvj4z4t-tech.github.io/ehpvo-decision-aid/"
 date-released: 2026-12-11
 license: MIT
 authors:
