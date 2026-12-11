@@ -1,4 +1,4 @@
-# EHPVO decision aid
+# EHPVO decision aid: a web-based tool for the surgical treatment of extrahepatic portal vein obstruction in children
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25081874.svg)](https://doi.org/10.5281/zenodo.25081874)
 
