@@ -1,24 +1,22 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EHPVO: выбор операции у детей</title>
-<meta name="claude:search" content="Прототип инструмента поддержки решения при внепечёночной обструкции воротной вены у детей. Врач вводит данные клиновидной венографии и анатомии вен, получает рекомендуемую операцию по алгоритму Rex, Warren, Sugiura и сравнение исходов мезо-Рекс шунта и портосистемных шунтов в виде диаграмм из 100 детей. Есть текст для родителей с кнопкой копирования.">
+<title>EHPVO decision aid</title>
+<meta name="claude:search" content="Research prototype of a clinical calculator-style decision aid for extrahepatic portal vein obstruction in children. The clinician enters wedged hepatic venous portography findings and venous anatomy and gets the operation suggested by a meso-Rex, Warren, Sugiura cascade in a result bar, plus percentage bar charts comparing meso-Rex bypass with portosystemic shunts and a plain-language summary for parents.">
 <style>
-/* VOICE: clinical, calm, exact — a consultation sheet, not an ad
-   IDEA: the hospital decision card: anatomy on the left, verdict on the right
-   PICTURE: the decision path Rex → Warren → Sugiura lit up live, then 100-child icon arrays
-   COLOUR and TYPE: venous blue dominant, white, burgundy accent; San Francisco (Apple system font) with fallbacks
-   LAYOUT: form column + large live verdict; evidence band; parents' text band */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1222);--ink:light-dark(#111827,#e6eaf3);--mut:light-dark(#5b6476,#9aa4b8);--vein:light-dark(#1d3d8f,#7fa0ff);--veinbg:light-dark(#eaf0ff,#152044);--acc:light-dark(#9e2a44,#ff7d97);--line:light-dark(#d8dde8,#26304a);--card:light-dark(#f6f8fc,#111a30)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: clinical calculator page — calm, exact, scannable
+   IDEA: a point-of-care calculator sheet: title, instructions, input rows, result bar, evidence
+   PICTURE: the green result bar with the suggested operation, then risk bars with 95% CI
+   COLOUR and TYPE: white page, deep green result bar, pale green instructions, green links; San Francisco system font
+   LAYOUT: main column of label–control rows with a creator/related sidebar; stacks on phones */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1f2328;--mut:#5d646c;--grn:#336b5a;--grn2:#2f6f52;--pale:#eef8f1;--hint:#a6e3bf;--line:#e3e6e9;--chip:#f7f8f9;--acc:#e2793a;--sel:#336b5a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 10px}
-h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(22px,2.6vw,30px)}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1,h2,h3{font-weight:700;line-height:1.15;text-wrap:balance;margin:0}
+a{color:var(--grn2);font-weight:600}
 .mut{color:var(--mut)}.small{font-size:13.5px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -26,242 +24,310 @@ h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(22px,2.6vw,30px)}
 <body>
 
 <style>
-.top{background:var(--vein);color:#fff;padding:22px max(5vw,16px)}
-.top .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
-.top h1{margin:0;color:#fff}
-.top p{margin:0;opacity:.85;font-size:14px}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(24px,4vw,56px)}
+@media(max-width:960px){.page{grid-template-columns:minmax(0,1fr)}}
+.main{border-right:1px solid var(--line);padding-right:clamp(0px,3vw,40px)}
+@media(max-width:960px){.main{border-right:0;padding-right:0}}
+.title h1{font-size:clamp(26px,3.4vw,38px)}
+.title p{margin:6px 0 0;font-size:17px;color:var(--mut)}
+.title{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.ins{background:var(--pale);border-radius:10px;padding:16px 22px}
+.ins h3{font-size:17px;display:flex;align-items:center;gap:10px}
+.ins ul{margin:10px 0 0;padding-left:22px}.ins li{margin:4px 0}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:var(--chip);margin:16px 0 0;overflow:hidden}
+.tabs button{font:inherit;font-weight:600;background:none;border:0;min-height:48px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-expanded=true]{background:#fff;color:var(--grn)}
+.tabs button::after{content:" ⌄";color:var(--mut)}
+.panel{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px 22px;margin-top:-6px;font-size:15px}
+.panel[hidden]{display:none}.panel ul{margin:0;padding-left:20px}.panel li{margin:4px 0}
 </style>
-<header class="top"><div class="wrap">
-  <h1>EHPVO у детей: выбор операции</h1>
-  <p>Прототип для обсуждения · НДМЦ, Ташкент · не для клинического применения без валидации</p>
-</div></header>
+<div class="wrap page">
+<main class="main">
+  <div class="title">
+    <h1>EHPVO Decision Aid: Meso-Rex vs Shunt</h1>
+    <p>Suggests the operation for children with extrahepatic portal vein obstruction and shows the expected outcomes.</p>
+  </div>
+  <div class="ins">
+    <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--grn2)" stroke-width="1.8" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>Instructions</h3>
+    <ul>
+      <li>For children with non-cirrhotic EHPVO (cavernous transformation of the portal vein) being assessed for surgery.</li>
+      <li>Requires wedged hepatic venous portography (WHVP) and Doppler ultrasound or CT of the mesenteric, splenic and left renal veins.</li>
+      <li>The final decision is made by the multidisciplinary team.</li>
+    </ul>
+  </div>
+  <div class="tabs" role="tablist">
+    <button type="button" data-p="p-when" aria-expanded="false">When to Use</button>
+    <button type="button" data-p="p-pearls" aria-expanded="false">Pearls/Pitfalls</button>
+    <button type="button" data-p="p-why" aria-expanded="false">Why Use</button>
+  </div>
+  <div class="panel" id="p-when" hidden><ul>
+    <li>Children (&lt;18 years) with EHPVO and variceal bleeding, hypersplenism or other complications in whom surgery is considered.</li>
+    <li>Not for cirrhosis, portal vein thrombosis after liver transplantation or congenital portosystemic shunts.</li></ul></div>
+  <div class="panel" id="p-pearls" hidden><ul>
+    <li>WHVP is performed through jugular access with the catheter wedged in the left hepatic vein; wedged pressure is not required.</li>
+    <li>A Rex recessus below 3 mm was associated with unsuccessful exploration in our centre; the threshold is editable for other centres.</li>
+    <li>Feasibility of meso-Rex bypass is confirmed only at surgery; always plan a fallback.</li>
+    <li>Comparative outcome data are of very low certainty.</li></ul></div>
+  <div class="panel" id="p-why" hidden><ul>
+    <li>Meso-Rex bypass restores hepatopetal flow and is preferred by Baveno VIII when the intrahepatic portal system is patent and expertise is available.</li>
+    <li>The tool makes the anatomical basis of the choice explicit and shows families the expected risks with each option.</li></ul></div>
 
 <style>
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px)}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
-fieldset{border:0;padding:0;margin:0 0 18px}
-legend{font-weight:600;font-size:17px;margin-bottom:8px;padding:0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.row label{font-size:15px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:0;background:transparent;color:var(--ink);cursor:pointer}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--vein);color:#fff}
-input[type=number]{font:inherit;font-size:16px;width:96px;min-height:40px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.reset{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer}
-.verdict{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.5vw,28px);position:sticky;top:16px}
-@media(max-width:860px){.verdict{position:static}}
-.vlabel{font-size:14px;color:var(--mut);margin:0}
-.vname{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:clamp(32px,4.4vw,48px);line-height:1.05;color:var(--vein);margin:4px 0 10px}
-.vwhy{margin:0 0 16px}
-.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 16px}
-.step{border:2px solid var(--line);border-radius:12px;padding:12px;min-height:96px;transition:border-color .25s,background .25s}
-.step b{display:block;font-size:17px}
-.step span{font-size:13.5px;color:var(--mut)}
-.step.on{border-color:var(--vein);background:var(--veinbg)}
-.step.back{border-style:dashed;border-color:var(--vein)}
-.step.off{opacity:.45}
-.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:99px;padding:1px 9px;margin-top:6px}
-.tag.p{background:var(--vein);color:#fff}.tag.b{border:1px solid var(--vein);color:var(--vein)}
-.warn{border-left:3px solid var(--acc);padding:6px 0 6px 12px;margin:10px 0 0;font-size:14.5px}
+.rows{margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 24px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.row>label,.row>.lab{font-size:17px}
+.row .sub{display:block;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.sec{font-size:14px;font-weight:700;color:var(--mut);padding:20px 0 6px;border-top:1px solid var(--line);margin:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid #cfd4d8;border-radius:8px;overflow:hidden;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+.seg button{font:inherit;font-weight:600;font-size:15.5px;min-height:46px;padding:0 8px;border:0;background:var(--chip);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid #cfd4d8}
+.seg button[aria-pressed=true]{background:var(--sel);color:#fff}
+.num{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid #cfd4d8;border-radius:8px;overflow:hidden}
+.num input{font:inherit;font-size:17px;border:0;min-height:46px;padding:0 14px;background:#fff;color:var(--ink);width:100%}
+.num input::placeholder{color:#8a9198}
+.num span{display:flex;align-items:center;padding:0 16px;border-left:1px solid #cfd4d8;background:var(--chip);font-weight:600;font-size:15.5px}
+button:focus-visible,input:focus-visible{outline:3px solid #7cc49b;outline-offset:2px}
 </style>
-<section class="band"><div class="wrap main">
-  <form id="f" autocomplete="off">
-    <p class="mut small" style="margin-top:0">Пример заполнения: данные вымышлены.</p>
-    <fieldset><legend>Ребёнок</legend>
-      <div class="row"><label for="age">Возраст, лет</label><input id="age" type="number" min="0" max="18" step="0.1" value="6"></div>
-      <div class="row"><label for="wt">Масса тела, кг</label><input id="wt" type="number" min="1" max="150" step="0.1" value="19"></div>
-      <div class="row"><label>Кровотечение в анамнезе</label><div class="seg" data-k="bleed"></div></div>
-    </fieldset>
-    <fieldset><legend>Клиновидная печёночная венография (WHVP)</legend>
-      <div class="row"><label>Левая ветвь воротной вены визуализирована</label><div class="seg" data-k="lpv"></div></div>
-      <div class="row"><label for="rex">Диаметр Rex recessus, мм</label><input id="rex" type="number" min="0" max="20" step="0.1" value="4.2"></div>
-      <div class="row"><label for="cut">Порог для Rex, мм <span class="mut small">(институциональный)</span></label><input id="cut" type="number" min="1" max="10" step="0.5" value="3"></div>
-    </fieldset>
-    <fieldset><legend>Венозная анатомия (УЗИ, КТ)</legend>
-      <div class="row"><label>ВБВ проходима, пригодна для анастомоза</label><div class="seg" data-k="smv"></div></div>
-      <div class="row"><label>Селезёночная вена пригодна для дистального спленоренального шунта</label><div class="seg" data-k="sv"></div></div>
-      <div class="row"><label>Левая почечная вена пригодна</label><div class="seg" data-k="lrv"></div></div>
-      <div class="row"><label>Спленэктомия в анамнезе</label><div class="seg" data-k="splx"></div></div>
-    </fieldset>
-    <button type="button" class="reset" id="clr">Очистить форму</button>
+  <form id="f" class="rows" autocomplete="off" onsubmit="return false">
+    <p class="sec">Child</p>
+    <div class="row"><label for="age">Age</label><div class="num"><input id="age" type="number" min="0" max="18" step="0.1" inputmode="decimal" placeholder="0 – 18"><span>years</span></div></div>
+    <div class="row"><label for="wt">Weight <span class="sub">Optional</span></label><div class="num"><input id="wt" type="number" min="1" max="150" step="0.1" inputmode="decimal" placeholder="Norm: 3 – 80"><span>kg</span></div></div>
+    <div class="row"><span class="lab">Previous variceal bleeding</span><div class="seg" data-k="bleed"></div></div>
+    <p class="sec">Wedged hepatic venous portography (WHVP)</p>
+    <div class="row"><span class="lab">Left portal vein visualised</span><div class="seg" data-k="lpv"></div></div>
+    <div class="row"><label for="rex">Rex recessus diameter</label><div class="num"><input id="rex" type="number" min="0" max="20" step="0.1" inputmode="decimal" placeholder="e.g. 4.0"><span>mm</span></div></div>
+    <div class="row"><label for="cut">Rex threshold <span class="sub">Institutional; default 3 mm</span></label><div class="num"><input id="cut" type="number" min="1" max="10" step="0.5" inputmode="decimal" value="3"><span>mm</span></div></div>
+    <p class="sec">Venous anatomy (Doppler, CT)</p>
+    <div class="row"><span class="lab">Superior mesenteric vein suitable for anastomosis</span><div class="seg" data-k="smv"></div></div>
+    <div class="row"><span class="lab">Splenic vein suitable for distal splenorenal shunt</span><div class="seg" data-k="sv"></div></div>
+    <div class="row"><span class="lab">Left renal vein suitable</span><div class="seg" data-k="lrv"></div></div>
+    <div class="row"><span class="lab">Previous splenectomy</span><div class="seg" data-k="splx"></div></div>
   </form>
 
-  <aside class="verdict" aria-live="polite">
-    <p class="vlabel">Рекомендация по алгоритму</p>
-    <p class="vname" id="vname"></p>
-    <p class="vwhy" id="vwhy"></p>
-    <div class="path">
-      <div class="step" id="s-rex"><b>Мезо-Рекс шунт</b><span>Rex ≥ порога, ВБВ пригодна</span><div id="t-rex"></div></div>
-      <div class="step" id="s-war"><b>Warren</b><span>селезёночная и левая почечная вены пригодны</span><div id="t-war"></div></div>
-      <div class="step" id="s-sug"><b>Sugiura</b><span>если шунтирование невозможно</span><div id="t-sug"></div></div>
-    </div>
-    <div id="warns"></div>
-    <p class="mut small" style="margin:14px 0 0">Алгоритм основан на опыте НДМЦ: порог 3 мм введён после двух безуспешных ревизий Rex recessus меньшего диаметра. Решение принимает консилиум.</p>
-  </aside>
-</div></section>
+<style>
+.res{background:var(--grn);color:#fff;border-radius:10px;padding:20px 26px;margin-top:20px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.res .top{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:baseline}
+.res .lbl{font-size:clamp(30px,3.6vw,40px);font-weight:700}
+.res .hint{color:var(--hint);font-weight:700;font-size:17px}
+.res .op{font-size:clamp(26px,3.2vw,34px);font-weight:700;margin:6px 0 4px}
+.res .why{margin:0;color:#e3f3ea;font-size:15.5px;max-width:70ch}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0}
+@media(max-width:600px){.path{grid-template-columns:minmax(0,1fr)}}
+.step{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.step b{display:block;font-size:15.5px}.step span{font-size:13px;color:var(--mut)}
+.step.on{border-color:var(--grn);background:var(--pale)}
+.step.back{border-style:dashed;border-color:var(--grn)}
+.step.off{opacity:.45}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;margin-top:6px}
+.tag.p{background:var(--grn);color:#fff}.tag.b{border:1px solid var(--grn);color:var(--grn)}
+.warn{border-left:3px solid var(--acc);padding:6px 0 6px 12px;margin:10px 0 0;font-size:14.5px}
+.reset{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;margin-top:14px}
+</style>
+  <section class="res" aria-live="polite">
+    <div class="top"><span class="lbl">Result:</span><span class="hint" id="rhint">Please fill out required fields.</span></div>
+    <div id="rbody" hidden><p class="op" id="vname"></p><p class="why" id="vwhy"></p></div>
+  </section>
+  <div class="path" id="path" hidden>
+    <div class="step" id="s-rex"><b>Meso-Rex bypass</b><span>Rex ≥ threshold, SMV suitable</span><div id="t-rex"></div></div>
+    <div class="step" id="s-war"><b>Warren shunt</b><span>splenic and left renal veins suitable</span><div id="t-war"></div></div>
+    <div class="step" id="s-sug"><b>Sugiura procedure</b><span>if no shunt is feasible</span><div id="t-sug"></div></div>
+  </div>
+  <div id="warns"></div>
+  <button type="button" class="reset" id="clr">Clear form</button>
 
 <style>
-.ev{background:var(--card);border-block:1px solid var(--line)}
-.evhead{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end;margin-bottom:18px}
+.blk{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+.blk h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.evhead{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:end;margin-bottom:12px}
 .evhead p{margin:0;max-width:62ch}
-.oc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px)}
-@media(max-width:900px){.oc{grid-template-columns:minmax(0,1fr)}}
-.ocard h3{font-size:18px;margin:0 0 2px}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:10px 0}
-.arr{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:180px}
-.arr i{aspect-ratio:1;border-radius:50%;background:var(--line)}
-.arr i.e{background:var(--vein)}.arr i.u{background:transparent;border:1.5px solid var(--vein)}
-.arr.pss i.e{background:var(--acc)}.arr.pss i.u{border-color:var(--acc)}
-.big{font-size:26px;font-weight:700;line-height:1.1;margin:6px 0 0;white-space:nowrap}
+.eraseg{display:inline-grid;grid-auto-flow:column;border:1px solid #cfd4d8;border-radius:8px;overflow:hidden}
+.eraseg button{font:inherit;font-weight:600;font-size:14.5px;min-height:42px;padding:0 14px;border:0;background:var(--chip);cursor:pointer;color:var(--ink)}
+.eraseg button+button{border-left:1px solid #cfd4d8}
+.eraseg button[aria-pressed=true]{background:var(--sel);color:#fff}
+.oc{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.ocard h3{font-size:17px}
 .cap{font-size:13.5px;color:var(--mut)}
-.grade{display:inline-block;font-size:12.5px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:0 8px}
+.grade{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:0 8px;margin-left:4px}
+.ch{margin:10px 0 0}
+.br{display:grid;grid-template-columns:52px minmax(0,1fr) 120px;gap:10px;align-items:center;margin:0 0 8px}
+.br .lb{font-size:14px;font-weight:600}
+.track{position:relative;height:28px;border-left:1.5px solid var(--mut);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100%/3) 100%;background-position:-1px 0}
+.bar{position:absolute;left:0;top:6px;height:16px;border-radius:0 4px 4px 0;transition:width .3s}
+.bar.r{background:var(--grn)}.bar.s{background:var(--acc)}
+.ci{position:absolute;top:13px;height:2px;background:var(--ink)}
+.ci::before,.ci::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--ink)}
+.ci::before{left:0}.ci::after{right:0}
+.val{text-align:right;white-space:nowrap;line-height:1.2}
+.val b{font-size:19px;display:block}.val span{font-size:12.5px;color:var(--mut)}
+.ax{display:grid;grid-template-columns:52px minmax(0,1fr) 120px;gap:10px}
+.ax div{position:relative;height:16px;font-size:12px;color:var(--mut)}
+.ax i{position:absolute;font-style:normal;transform:translateX(-50%)}
+.ax i:first-child{transform:none}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--mut);margin-top:14px}
-.key i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:6px}
-</style>
-<section class="band ev"><div class="wrap">
-  <div class="evhead">
-    <div><h2>Чего ожидать: Rex против портосистемного шунта</h2>
-    <p class="mut">Мета-анализ 17 когорт, 681 ребёнок. Различия не доказаны, уверенность в оценках очень низкая (GRADE). Цифры — на 100 детей.</p></div>
-    <div class="seg" id="era" role="group" aria-label="Период исследований"><button type="button" data-v="all" aria-pressed="true">Все исследования</button><button type="button" data-v="new" aria-pressed="false">После 2015 г.</button></div>
-  </div>
-  <div class="oc" id="oc"></div>
-  <div class="key"><span><i style="background:var(--vein)"></i>Rex: точечная оценка</span><span><i style="border:1.5px solid var(--vein)"></i>верхняя граница 95% ДИ</span><span><i style="background:var(--acc)"></i>шунт: наблюдаемый риск</span></div>
-  <p class="cap" id="eranote" style="margin-top:12px"></p>
-</div></section>
-
-<style>
-.phys{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
-@media(max-width:860px){.phys{grid-template-columns:minmax(0,1fr)}}
-.plist{list-style:none;padding:0;margin:0}
-.plist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:11px 0;border-bottom:1px solid var(--line)}
-.plist b{font-weight:600}.plist .d{color:var(--vein);font-weight:600;text-align:right}
-</style>
-<section class="band"><div class="wrap phys">
-  <div>
-    <h2>Физиологические исходы</h2>
-    <p class="mut">Описаны в отдельных когортах, без поправки на конфаундеры. Поддерживают физиологическое обоснование Rex, но не доказывают его превосходство.</p>
-    <ul class="plist">
-      <li><b>Тромбоциты</b><span class="d">+48,6 ×10⁹/л после Rex</span><span class="cap">5 из 5 когорт в пользу Rex; объединение 2 когорт, 95% ДИ 20,6–76,5</span></li>
-      <li><b>Коагуляция</b><span class="d">3 из 3 когорт</span><span class="cap">улучшение больше после Rex</span></li>
-      <li><b>Аммиак</b><span class="d">1 когорта</span><span class="cap">снижение после Rex, рост после шунта</span></li>
-      <li><b>Рост</b><span class="d">2 из 3 когорт</span><span class="cap">в пользу Rex</span></li>
-      <li><b>Нейрокогнитивные функции</b><span class="d">1 когорта</span><span class="cap">улучшение fluid-способностей только после Rex</span></li>
-    </ul>
-  </div>
-  <div>
-    <h2>Летальность и консенсус</h2>
-    <ul class="plist">
-      <li><b>Летальность (4 когорты)</b><span class="d">0/74 против 2/42</span><span class="cap">одна смерть после шунта связана с операцией (сепсис после ревизии); не объединялась</span></li>
-      <li><b>Baveno VIII</b><span class="d">Rex — предпочтителен</span><span class="cap">для вторичной профилактики кровотечения при проходимой внутрипечёночной системе и наличии опыта; если невозможен — реканализация, эндоскопия или дистальный спленоренальный шунт</span></li>
-      <li><b>Повторные вмешательства после Rex</b><span class="d">чаще выявляются</span><span class="cap">отчасти из-за более интенсивного допплер-контроля и баллонной ангиопластики стенозов</span></li>
-    </ul>
-  </div>
-</div></section>
-
-<style>
-.par{background:var(--veinbg)}
-.ptext{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,26px);max-width:780px;white-space:pre-line;font-size:16.5px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.plist{list-style:none;padding:0;margin:8px 0 0}
+.plist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.plist b{font-weight:600}.plist .d{color:var(--grn);font-weight:700;text-align:right}
+.ptext{background:var(--pale);border-radius:10px;padding:clamp(16px,2.4vw,24px);white-space:pre-line;font-size:16px;margin-top:10px}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
-.cp{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--vein);color:#fff;cursor:pointer}
+.cp{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--grn);color:#fff;cursor:pointer}
 </style>
-<section class="band par"><div class="wrap">
-  <h2>Текст для родителей</h2>
-  <p class="mut" style="max-width:62ch">Собирается из введённых данных. Проверьте и дополните перед тем, как отдать семье.</p>
-  <div class="ptext" id="ptext"></div>
-  <div class="btns"><button type="button" class="cp" id="cp">Скопировать текст</button><span class="small mut" id="cpmsg" role="status"></span></div>
-</div></section>
+  <section class="blk">
+    <div class="evhead">
+      <div><h2>Evidence: meso-Rex bypass vs portosystemic shunt</h2>
+      <p class="mut">Meta-analysis of 17 cohorts, 681 children. No difference has been shown; certainty of evidence is very low (GRADE). Risks are shown as percentages of children.</p></div>
+      <div class="eraseg" id="era" role="group" aria-label="Study period"><button type="button" data-v="all" aria-pressed="true">All studies</button><button type="button" data-v="new" aria-pressed="false">After 2015</button></div>
+    </div>
+    <div class="oc" id="oc"></div>
+    <div class="key"><span><i style="background:var(--grn)"></i>Meso-Rex bypass: estimated risk</span><span><i style="background:var(--acc)"></i>Portosystemic shunt: observed risk</span><span><i style="background:none;border-top:2px solid var(--ink);border-radius:0;height:0;width:16px;vertical-align:4px"></i>95% confidence interval</span></div>
+    <p class="cap" id="eranote" style="margin-top:10px"></p>
+  </section>
+
+  <section class="blk">
+    <h2>Physiological outcomes</h2>
+    <p class="mut" style="margin:0">Reported in individual cohorts without adjustment for confounding. They support the physiological rationale for meso-Rex bypass but do not prove it is superior.</p>
+    <ul class="plist">
+      <li><b>Platelets</b><span class="d">+48.6 ×10⁹/L after Rex</span><span class="cap">5 of 5 cohorts favour Rex; pooled from 2 cohorts, 95% CI 20.6–76.5</span></li>
+      <li><b>Coagulation</b><span class="d">3 of 3 cohorts</span><span class="cap">greater improvement after Rex</span></li>
+      <li><b>Ammonia</b><span class="d">1 cohort</span><span class="cap">fell after Rex, rose after shunt</span></li>
+      <li><b>Growth</b><span class="d">2 of 3 cohorts</span><span class="cap">favour Rex</span></li>
+      <li><b>Neurocognition</b><span class="d">1 cohort</span><span class="cap">fluid ability improved only after Rex</span></li>
+      <li><b>Mortality (4 cohorts)</b><span class="d">0/74 vs 2/42</span><span class="cap">one death after shunt was procedure-related; not pooled</span></li>
+      <li><b>Baveno VIII</b><span class="d">Rex preferred</span><span class="cap">when the intrahepatic portal system is patent and expertise is available; otherwise recanalisation, endoscopic therapy or a distal splenorenal shunt</span></li>
+    </ul>
+  </section>
+
+  <section class="blk">
+    <h2>Summary for parents</h2>
+    <p class="mut" style="margin:0">Generated from the data entered. Check and complete it before giving it to the family.</p>
+    <div class="ptext" id="ptext"></div>
+    <div class="btns"><button type="button" class="cp" id="cp">Copy text</button><span class="small mut" id="cpmsg" role="status"></span></div>
+  </section>
+</main>
 
 <style>
-.foot{font-size:13.5px;color:var(--mut)}
-.foot p{max-width:90ch;margin:0 0 8px}
-.foot a{color:var(--vein)}
+.side h2{font-size:22px;margin:0 0 16px}
+.side section{padding:0 0 26px;margin-bottom:26px;border-bottom:1px solid var(--line)}
+.who{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.av{flex:none;width:52px;height:52px;border-radius:50%;background:#eceff1;color:#5d646c;display:grid;place-items:center;font-weight:700;font-size:20px}
+.who b{font-size:17px}.who div span{display:block;font-size:13.5px;color:var(--mut)}
+.rel a{display:block;font-size:17px;margin-top:12px}.rel p{margin:2px 0 0;font-size:14.5px;color:var(--mut)}
 </style>
-<footer class="band foot"><div class="wrap">
-  <p><b>Источник данных:</b> Semash K, Dzhanbekov T. Meso-Rex bypass versus portosystemic shunts for extrahepatic portal vein obstruction in children: an updated systematic review and meta-analysis (PROSPERO CRD420261555479), рукопись. Риск после шунта — наблюдаемый риск в группах шунта; риск после Rex — этот риск, умноженный на объединённый RR. Для подгруппы «после 2015 г.» исходный риск шунта взят общий. Сроки наблюдения в исследованиях различаются.</p>
-  <p><b>Версия 1.0</b> (11.12.2026). Протокол исследования: <a href="https://doi.org/10.17605/OSF.IO/H2KZM">doi:10.17605/OSF.IO/H2KZM</a> · <a href="https://doi.org/10.5281/zenodo.25079363">doi:10.5281/zenodo.25079363</a>.</p>
-  <p>Прототип. Пороги и алгоритм отражают практику одного центра и требуют валидации. Инструмент не заменяет решение мультидисциплинарной команды.</p>
-</div></footer>
+<aside class="side">
+  <section>
+    <h2>About the Creators</h2>
+    <div class="who"><span class="av">KS</span><div><b>Konstantin Semash</b><span>MD, PhD · <a href="https://orcid.org/0000-0001-5830-5235">ORCID</a></span></div></div>
+    <div class="who"><span class="av">TD</span><div><b>Timur Dzhanbekov</b><span>MD, PhD · <a href="https://orcid.org/0000-0002-8857-947X">ORCID</a></span></div></div>
+    <p class="small mut" style="margin:0">National Children’s Medical Center, Tashkent, Uzbekistan</p>
+  </section>
+  <section class="rel">
+    <h2>Study and Code</h2>
+    <a href="https://doi.org/10.17605/OSF.IO/H2KZM">Study protocol (OSF)</a><p>Registered pilot evaluation of this decision aid.</p>
+    <a href="https://doi.org/10.5281/zenodo.25079363">Full protocol (Zenodo)</a><p>Methods, outcome measures and pre-specified criteria.</p>
+    <a href="https://doi.org/10.5281/zenodo.25081874">Source code</a><p>Archived version, MIT licence.</p>
+  </section>
+  <section style="border:0">
+    <h2>Disclaimer</h2>
+    <p class="small mut" style="margin:0">Research prototype. The thresholds and algorithm reflect the practice of a single centre and require validation. The tool does not replace the decision of a multidisciplinary team.</p>
+    <p class="small mut" style="margin:10px 0 0"><b>Semash K et al.</b> EHPVO decision aid, version 1.0, 2026.</p>
+  </section>
+</aside>
+</div>
 
 <script>
 {
-const S={bleed:'yes',lpv:'yes',smv:'yes',sv:'yes',lrv:'yes',splx:'no'};
-const opts={bleed:[['yes','Да'],['no','Нет']],lpv:[['yes','Да'],['no','Нет'],['unk','Нет данных']],smv:[['yes','Да'],['no','Нет'],['unk','?']],sv:[['yes','Да'],['no','Нет'],['unk','?']],lrv:[['yes','Да'],['no','Нет'],['unk','?']],splx:[['yes','Да'],['no','Нет']]};
+const S={bleed:'unk',lpv:'unk',smv:'unk',sv:'unk',lrv:'unk',splx:'no'};
+const YN=[['yes','Yes'],['no','No']],YNU=[['yes','Yes'],['no','No'],['unk','Unknown']];
+const opts={bleed:YN,lpv:[['yes','Yes'],['no','No'],['unk','Not done']],smv:YNU,sv:YNU,lrv:YNU,splx:YN};
 const $=id=>document.getElementById(id);
-const KEY='ehpvo-tool-v1';
+const KEY='ehpvo-tool-en-v2';
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(S,s.S||{});['age','wt','rex','cut'].forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,age:$('age').value,wt:$('wt').value,rex:$('rex').value,cut:$('cut').value}))}catch(e){}}
+function paint(){document.querySelectorAll('.seg[data-k]').forEach(el=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[el.dataset.k]===b.dataset.v)))}
 document.querySelectorAll('.seg[data-k]').forEach(el=>{
   const k=el.dataset.k;
   el.setAttribute('role','group');
   el.innerHTML=opts[k].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S[k]===v}">${t}</button>`).join('');
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));run()});
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;paint();run()});
 });
 ['age','wt','rex','cut'].forEach(k=>$(k).addEventListener('input',run));
-$('clr').addEventListener('click',()=>{Object.assign(S,{bleed:'no',lpv:'unk',smv:'unk',sv:'unk',lrv:'unk',splx:'no'});$('age').value='';$('wt').value='';$('rex').value='';$('cut').value='3';document.querySelectorAll('.seg[data-k]').forEach(el=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[el.dataset.k]===b.dataset.v)));run()});
+$('clr').addEventListener('click',()=>{Object.assign(S,{bleed:'unk',lpv:'unk',smv:'unk',sv:'unk',lrv:'unk',splx:'no'});['age','wt','rex'].forEach(k=>$(k).value='');$('cut').value='3';paint();run()});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  const open=b.getAttribute('aria-expanded')!=='true';
+  document.querySelectorAll('.tabs button').forEach(x=>{x.setAttribute('aria-expanded','false');$(x.dataset.p).hidden=true});
+  if(open){b.setAttribute('aria-expanded','true');$(b.dataset.p).hidden=false}
+}));
 
-let decision='rex';
+const fmt=x=>String(Math.round(x*10)/10);
+const NAME={rex:'Meso-Rex bypass',war:'Distal splenorenal (Warren) shunt',sug:'Sugiura procedure'};
+const LOW={rex:'a meso-Rex bypass',war:'a distal splenorenal (Warren) shunt',sug:'a Sugiura procedure'};
+function empty(){return S.lpv==='unk'&&isNaN(parseFloat($('rex').value))&&S.smv==='unk'&&S.sv==='unk'&&S.lrv==='unk'}
 function decide(){
   const rex=parseFloat($('rex').value),cut=parseFloat($('cut').value)||3,w=[];
   const rexKnown=S.lpv!=='unk'&&!isNaN(rex);
   const rexOK=S.lpv==='yes'&&rex>=cut&&S.smv!=='no';
   const warOK=S.sv==='yes'&&S.lrv==='yes'&&S.splx==='no';
   const warUnk=S.splx==='no'&&(S.sv==='unk'||S.lrv==='unk')&&S.sv!=='no'&&S.lrv!=='no';
-  if(!rexKnown)w.push('Нет данных WHVP о левой ветви воротной вены или диаметре Rex recessus: выполнимость Rex не оценена.');
-  if(S.smv==='unk')w.push('Пригодность ВБВ не уточнена.');
-  if(warUnk)w.push('Пригодность селезёночной или левой почечной вены не уточнена.');
-  if(S.lpv==='yes'&&!isNaN(rex)&&rex<cut)w.push(`Rex recessus ${fmt(rex)} мм — меньше порога ${fmt(cut)} мм.`);
+  if(!rexKnown)w.push('No WHVP data on the left portal vein or Rex recessus diameter: feasibility of meso-Rex bypass has not been assessed.');
+  if(S.smv==='unk')w.push('Suitability of the superior mesenteric vein not stated.');
+  if(warUnk)w.push('Suitability of the splenic or left renal vein not stated.');
+  if(S.lpv==='yes'&&!isNaN(rex)&&rex<cut)w.push(`Rex recessus ${fmt(rex)} mm is below the ${fmt(cut)} mm threshold.`);
   let p,b,why;
-  if(rexOK){p='rex';b=warOK?'war':'sug';why=`Левая ветвь воротной вены визуализирована, Rex recessus ${fmt(rex)} мм (порог ${fmt(cut)} мм), ВБВ пригодна. Запасной вариант при неудачной ревизии — ${b==='war'?'дистальный спленоренальный шунт (Warren)':'операция Sugiura'}.`}
-  else if(warOK){p='war';b='sug';why='Rex не показан по данным WHVP; селезёночная и левая почечная вены пригодны для дистального спленоренального шунта.'}
-  else{p='sug';b=null;why='Ни Rex, ни дистальный спленоренальный шунт не выполнимы по введённым данным. Обсудить с консилиумом и альтернативы: мезокавальный шунт, эндоваскулярную реканализацию, эндоскопическое лечение.'}
-  if(S.bleed==='no')w.push('Кровотечений не было: показания к операции (первичная или пре-первичная профилактика) обсуждаются отдельно.');
-  return{p,b,why,w,rex,cut};
+  if(rexOK){p='rex';b=warOK?'war':'sug';why=`Left portal vein visualised, Rex recessus ${fmt(rex)} mm (threshold ${fmt(cut)} mm), superior mesenteric vein suitable. Fallback if the Rex exploration fails: ${b==='war'?'distal splenorenal (Warren) shunt':'Sugiura procedure'}.`}
+  else if(warOK){p='war';b='sug';why='Meso-Rex bypass not indicated by WHVP; splenic and left renal veins suitable for a distal splenorenal shunt.'}
+  else{p='sug';b=null;why='Neither meso-Rex bypass nor a distal splenorenal shunt is feasible with the data entered. Discuss alternatives with the multidisciplinary team: mesocaval shunt, endovascular recanalisation, endoscopic treatment.'}
+  if(S.bleed==='no')w.push('No previous bleeding: the indication for surgery (primary or pre-primary prophylaxis) is discussed separately.');
+  return{p,b,why,w};
 }
-const fmt=x=>String(Math.round(x*10)/10).replace('.',',');
-const NAME={rex:'Мезо-Рекс шунт',war:'Дистальный спленоренальный шунт (Warren)',sug:'Операция Sugiura'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function run(){
-  const d=decide();decision=d.p;
+  if(empty()){
+    $('rhint').hidden=false;$('rbody').hidden=true;$('path').hidden=true;$('warns').innerHTML='';
+    $('ptext').textContent='The summary will appear after the patient’s data are entered.';save();return;
+  }
+  const d=decide();
+  $('rhint').hidden=true;$('rbody').hidden=false;$('path').hidden=false;
   $('vname').textContent=NAME[d.p];$('vwhy').textContent=d.why;
-  ['rex','war','sug'].forEach(k=>{const s=$('s-'+k);s.className='step'+(k===d.p?' on':k===d.b?' back':' off');$('t-'+k).innerHTML=k===d.p?'<span class="tag p">основная</span>':k===d.b?'<span class="tag b">запасная</span>':''});
+  ['rex','war','sug'].forEach(k=>{$('s-'+k).className='step'+(k===d.p?' on':k===d.b?' back':' off');$('t-'+k).innerHTML=k===d.p?'<span class="tag p">primary</span>':k===d.b?'<span class="tag b">fallback</span>':''});
   $('warns').innerHTML=d.w.map(t=>`<p class="warn">${esc(t)}</p>`).join('');
   parents(d);save();
 }
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const OUT={
  all:[
-  {t:'Повторное кровотечение',n:'9 когорт, 297 детей',pss:71,m:45,lo:15,hi:130,rr:'0,63 (0,22–1,82)'},
-  {t:'Дисфункция шунта',n:'16 когорт, 524 ребёнка',pss:156,m:164,lo:110,hi:243,rr:'1,05 (0,71–1,56)'},
-  {t:'Повторное вмешательство',n:'10 когорт, 280 детей',pss:77,m:101,lo:51,hi:201,rr:'1,31 (0,66–2,62)'}],
+  {t:'Rebleeding',n:'9 cohorts, 297 children',pss:71,m:45,lo:15,hi:130,rr:'0.63 (0.22–1.82)'},
+  {t:'Shunt or bypass dysfunction',n:'16 cohorts, 524 children',pss:156,m:164,lo:110,hi:243,rr:'1.05 (0.71–1.56)'},
+  {t:'Reintervention',n:'10 cohorts, 280 children',pss:77,m:101,lo:51,hi:201,rr:'1.31 (0.66–2.62)'}],
  new:[
-  {t:'Повторное кровотечение',n:'подгруппа не выделялась',pss:71,m:45,lo:15,hi:130,rr:'0,63 (0,22–1,82)'},
-  {t:'Дисфункция шунта',n:'11 когорт после 2015 г.',pss:156,m:142,lo:97,hi:212,rr:'0,91 (0,62–1,36)'},
-  {t:'Повторное вмешательство',n:'6 когорт после 2015 г.',pss:77,m:65,lo:26,hi:158,rr:'0,84 (0,34–2,05)'}]};
+  {t:'Rebleeding',n:'no period subgroup',pss:71,m:45,lo:15,hi:130,rr:'0.63 (0.22–1.82)'},
+  {t:'Shunt or bypass dysfunction',n:'11 cohorts after 2015',pss:156,m:142,lo:97,hi:212,rr:'0.91 (0.62–1.36)'},
+  {t:'Reintervention',n:'6 cohorts after 2015',pss:77,m:65,lo:26,hi:158,rr:'0.84 (0.34–2.05)'}]};
 let era='all';
-const dots=(e,u,cls)=>`<div class="arr ${cls}" aria-hidden="true">${Array.from({length:100},(_,i)=>`<i class="${i<e?'e':i<u?'u':''}"></i>`).join('')}</div>`;
-const per=x=>fmt(x/10);
+const MAX=30,pc=x=>fmt(x/10),W=x=>Math.min(x/10/MAX*100,100);
 function evid(){
-  $('oc').innerHTML=OUT[era].map(o=>`<div class="ocard"><h3>${o.t}</h3><div class="cap">${o.n} · RR ${o.rr} <span class="grade">очень низкая</span></div>
-  <div class="pair"><div>${dots(Math.round(o.m/10),Math.round(o.hi/10),'')}<p class="big">${per(o.m)} из 100</p><div class="cap">Rex · ДИ ${per(o.lo)}–${per(o.hi)}</div></div>
-  <div>${dots(Math.round(o.pss/10),0,'pss')}<p class="big">${per(o.pss)} из 100</p><div class="cap">Шунт</div></div></div></div>`).join('');
-  $('eranote').textContent=era==='new'?'В исследованиях после 2015 г. дисфункция и повторные вмешательства после Rex встречались не чаще, чем после шунтов (различие между периодами: p = 0,035 и 0,041). Это наблюдение порождает гипотезу, а не доказывает эффект.':'В ранних исследованиях (до 2015 г.) дисфункция и повторные вмешательства после Rex были чаще; переключитесь на «После 2015 г.», чтобы увидеть современные оценки.';
+  $('oc').innerHTML=OUT[era].map(o=>`<div class="ocard"><h3>${o.t}</h3><div class="cap">${o.n} · RR ${o.rr} <span class="grade">very low certainty</span></div>
+  <div class="ch" role="img" aria-label="${o.t}: meso-Rex ${pc(o.m)}%, shunt ${pc(o.pss)}%">
+   <div class="br"><span class="lb">Rex</span><div class="track"><div class="bar r" style="width:${W(o.m)}%"></div><div class="ci" style="left:${W(o.lo)}%;width:${W(o.hi)-W(o.lo)}%"></div></div><div class="val"><b>${pc(o.m)}%</b><span>95% CI ${pc(o.lo)}–${pc(o.hi)}%</span></div></div>
+   <div class="br"><span class="lb">Shunt</span><div class="track"><div class="bar s" style="width:${W(o.pss)}%"></div></div><div class="val"><b>${pc(o.pss)}%</b><span>observed</span></div></div>
+   <div class="ax"><span></span><div><i style="left:0">0%</i><i style="left:33.33%">10%</i><i style="left:66.67%">20%</i><i style="left:100%">30%</i></div><span></span></div>
+  </div></div>`).join('');
+  $('eranote').textContent=era==='new'?'In studies published after 2015, dysfunction and reintervention after meso-Rex bypass were no more frequent than after shunts (difference between periods: p = 0.035 and 0.041). This finding is hypothesis-generating.':'In earlier studies (before 2015), dysfunction and reintervention were more frequent after meso-Rex bypass; switch to “After 2015” to see contemporary estimates.';
 }
 $('era').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;era=b.dataset.v;$('era').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));evid()});
 
 function parents(d){
   const age=$('age').value,wt=$('wt').value;
-  const who=age?`Вашему ребёнку (${fmt(+age)} лет${wt?', '+fmt(+wt)+' кг':''})`:'Вашему ребёнку';
-  let t=`${who} по результатам обследования предлагается: ${NAME[d.p].toLowerCase()}.\n\n`;
-  if(d.p==='rex')t+='Эта операция восстанавливает естественный ток крови в печень: кровь из кишечника снова идёт через печень, как у здорового ребёнка. По данным разных клиник, после неё чаще повышаются тромбоциты, улучшается свёртываемость крови и рост. Возможность операции окончательно подтверждается во время самой операции; если сосуд в печени окажется непригодным, хирурги выполнят запасной вариант: '+(d.b==='war'?'шунт между селезёночной и почечной веной.':'операцию Sugiura.')+'\n\n';
-  if(d.p==='war')t+='Сосуд внутри печени слишком мал для операции Rex. Шунт между селезёночной и левой почечной веной снижает давление в венах пищевода и надёжно защищает от кровотечений.\n\n';
-  if(d.p==='sug')t+='Шунтирующие операции по данным обследования невозможны. Операция Sugiura разобщает расширенные вены пищевода и желудка и уменьшает риск кровотечения. Возможные альтернативы обсудит консилиум.\n\n';
-  t+='Что известно из исследований (681 ребёнок в 17 клиниках): повторное кровотечение бывает редко — примерно у 4–7 детей из 100 после любой из операций. Нарушение работы шунта бывает примерно у 15–16 из 100, часть таких нарушений удаётся исправить без открытой операции. Надёжно доказать, что одна операция лучше другой, пока не удалось.\n\n';
-  t+='После операции ребёнку нужны регулярные УЗИ сосудов и наблюдение у хирурга.';
+  const who=age?`For your child (${fmt(+age)} years${wt?', '+fmt(+wt)+' kg':''})`:'For your child';
+  let t=`${who}, based on the examinations, the surgical team suggests ${LOW[d.p]}.\n\n`;
+  if(d.p==='rex')t+='This operation restores the natural blood flow to the liver: blood from the intestine again passes through the liver, as in a healthy child. Reports from different hospitals show that afterwards platelet counts, blood clotting and growth more often improve. Whether the operation is possible is finally confirmed during surgery; if the vessel inside the liver is not suitable, the surgeons will perform the fallback option: '+(d.b==='war'?'a shunt between the splenic and the left kidney vein.':'a Sugiura procedure.')+'\n\n';
+  if(d.p==='war')t+='The vessel inside the liver is too small for a meso-Rex bypass. A shunt between the splenic vein and the left kidney vein lowers the pressure in the veins of the oesophagus and reliably protects against bleeding.\n\n';
+  if(d.p==='sug')t+='According to the examinations, shunt operations are not possible. The Sugiura procedure disconnects the enlarged veins of the oesophagus and stomach and reduces the risk of bleeding. Possible alternatives will be discussed by the medical team.\n\n';
+  t+='What studies show (681 children in 17 hospitals): repeat bleeding is uncommon, about 4–7 children in 100 after either operation. The shunt stops working well in about 15–16 children in 100, and some of these problems can be fixed without open surgery. It has not yet been reliably shown that one operation is better than the other.\n\n';
+  t+='After the operation, your child will need regular ultrasound checks of the vessels and follow-up with the surgeon.';
   $('ptext').textContent=t;
 }
-$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('ptext').textContent);$('cpmsg').textContent='Скопировано'}catch(e){$('cpmsg').textContent='Не удалось скопировать: выделите текст вручную'}});
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('ptext').textContent);$('cpmsg').textContent='Copied'}catch(e){$('cpmsg').textContent='Could not copy: please select the text manually'}});
 evid();run();
 }
 </script>
