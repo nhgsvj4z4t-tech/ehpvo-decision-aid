@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this decision aid, please cite it as below."
+title: "EHPVO decision aid: a web-based tool for the surgical treatment of extrahepatic portal vein obstruction in children"
+version: 1.0.0
+date-released: 2026-12-11
+license: MIT
+authors:
+  - family-names: Semash
+    given-names: Konstantin
+    orcid: "https://orcid.org/0000-0001-5830-5235"
+    affiliation: "National Children's Medical Center, Tashkent, Uzbekistan"
+  - family-names: Dzhanbekov
+    given-names: Timur
+    orcid: "https://orcid.org/0000-0002-8857-947X"
+    affiliation: "National Children's Medical Center, Tashkent, Uzbekistan"
+keywords:
+  - extrahepatic portal vein obstruction
+  - meso-Rex bypass
+  - portosystemic shunt
+  - decision aid
+  - pediatric surgery
+references:
+  - type: generic
+    title: "Study protocol: development and pilot evaluation of a decision aid for the surgical treatment of extrahepatic portal vein obstruction in children"
+    authors:
+      - family-names: Semash
+        given-names: Konstantin
+      - family-names: Dzhanbekov
+        given-names: Timur
+    doi: 10.5281/zenodo.25079363
+    year: 2026
