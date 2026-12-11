@@ -1,5 +1,7 @@
 # EHPVO decision aid
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25081874.svg)](https://doi.org/10.5281/zenodo.25081874)
+
 A web-based decision aid for the surgical treatment of extrahepatic portal vein obstruction (EHPVO) in children.
 
 **Version 1.0 (11 December 2026)** — the version evaluated in the registered pilot study.
@@ -7,7 +9,7 @@ A web-based decision aid for the surgical treatment of extrahepatic portal vein 
 ## What it does
 
 1. **Selection algorithm.** The clinician enters age, weight, bleeding history, wedged hepatic venous portography (WHVP) findings and venous anatomy. The tool applies the institutional cascade of the National Children's Medical Center, Tashkent:
-   - **Meso-Rex bypass** if the left portal  vein is visualised on WHVP, the Rex recessus is ≥3 mm and the superior mesenteric vein is suitable;
+   - **Meso-Rex bypass** if the left portal vein is visualised on WHVP, the Rex recessus is ≥3 mm and the superior mesenteric vein is suitable;
    - otherwise a **distal splenorenal (Warren) shunt** if the splenic and left renal veins are suitable and there was no splenectomy;
    - otherwise the **Sugiura procedure**.
 
@@ -19,7 +21,11 @@ A web-based decision aid for the surgical treatment of extrahepatic portal vein 
 
 Open `index.html` in any modern browser. No installation, server or internet connection is needed. Entered values are kept only in the user's own browser.
 
-Online version: https://USERNAME.github.io/ehpvo-decision-aid/
+Online version: https://nhgsvj4z4t-tech.github.io/ehpvo-decision-aid/
+
+## Code DOI
+
+Version 1.0.0: https://doi.org/10.5281/zenodo.25081874
 
 ## Study protocol
 
