@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EHPVO decision aid</title>
-<meta name="claude:search" content="Research prototype of a clinical calculator-style decision aid for extrahepatic portal vein obstruction in children. The clinician enters wedged hepatic venous portography findings and venous anatomy and gets the operation suggested by a meso-Rex, Warren, Sugiura cascade in a result bar, plus percentage bar charts comparing meso-Rex bypass with portosystemic shunts and a plain-language summary for parents.">
+<meta name="claude:search" content="Research prototype of a clinical calculator-style decision aid for extrahepatic portal vein obstruction in children, in English, Russian and Uzbek. The clinician enters wedged hepatic venous portography findings and venous anatomy and gets the operation suggested by a meso-Rex, Warren, Sugiura cascade in a result bar, plus percentage bar charts comparing meso-Rex bypass with portosystemic shunts and a plain-language summary for parents.">
 <style>
 /* VOICE: clinical calculator page — calm, exact, scannable
    IDEA: a point-of-care calculator sheet: title, instructions, input rows, result bar, evidence
@@ -28,15 +28,20 @@ a{color:var(--grn2);font-weight:600}
 @media(max-width:960px){.page{grid-template-columns:minmax(0,1fr)}}
 .main{border-right:1px solid var(--line);padding-right:clamp(0px,3vw,40px)}
 @media(max-width:960px){.main{border-right:0;padding-right:0}}
-.title h1{font-size:clamp(26px,3.4vw,38px)}
+.title{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.thead{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:flex-start}
+.title h1{font-size:clamp(26px,3.4vw,38px);flex:1 1 320px}
 .title p{margin:6px 0 0;font-size:17px;color:var(--mut)}
 .title .doi{font-size:14.5px;margin-top:10px}
-.title{padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.lang{display:inline-grid;grid-auto-flow:column;border:1px solid #cfd4d8;border-radius:8px;overflow:hidden;flex:none}
+.lang button{font:inherit;font-weight:700;font-size:14px;min-height:40px;min-width:52px;padding:0 12px;border:0;background:var(--chip);color:var(--ink);cursor:pointer}
+.lang button+button{border-left:1px solid #cfd4d8}
+.lang button[aria-pressed=true]{background:var(--sel);color:#fff}
 .ins{background:var(--pale);border-radius:10px;padding:16px 22px}
 .ins h3{font-size:17px;display:flex;align-items:center;gap:10px}
 .ins ul{margin:10px 0 0;padding-left:22px}.ins li{margin:4px 0}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:var(--chip);margin:16px 0 0;overflow:hidden}
-.tabs button{font:inherit;font-weight:600;background:none;border:0;min-height:48px;cursor:pointer;color:var(--ink)}
+.tabs button{font:inherit;font-weight:600;background:none;border:0;min-height:48px;padding:4px 6px;cursor:pointer;color:var(--ink)}
 .tabs button[aria-expanded=true]{background:#fff;color:var(--grn)}
 .tabs button::after{content:" ⌄";color:var(--mut)}
 .panel{border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:14px 22px;margin-top:-6px;font-size:15px}
@@ -45,34 +50,25 @@ a{color:var(--grn2);font-weight:600}
 <div class="wrap page">
 <main class="main">
   <div class="title">
-    <h1>EHPVO Decision Aid: Meso-Rex vs Shunt</h1>
-    <p>Suggests the operation for children with extrahepatic portal vein obstruction and shows the expected outcomes.</p>
-    <p class="doi">Semash K et al. · Version 1.0 · DOI: <a href="https://doi.org/10.5281/zenodo.25081874">10.5281/zenodo.25081874</a></p>
+    <div class="thead">
+      <h1 data-i="h1"></h1>
+      <div class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="ru">RU</button><button type="button" data-l="uz">O‘Z</button></div>
+    </div>
+    <p data-i="sub"></p>
+    <p class="doi"><span data-i="doiline"></span> DOI: <a href="https://doi.org/10.5281/zenodo.25081874">10.5281/zenodo.25081874</a></p>
   </div>
   <div class="ins">
-    <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--grn2)" stroke-width="1.8" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg>Instructions</h3>
-    <ul>
-      <li>For children with non-cirrhotic EHPVO (cavernous transformation of the portal vein) being assessed for surgery.</li>
-      <li>Requires wedged hepatic venous portography (WHVP) and Doppler ultrasound or CT of the mesenteric, splenic and left renal veins.</li>
-      <li>The final decision is made by the multidisciplinary team.</li>
-    </ul>
+    <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--grn2)" stroke-width="1.8" aria-hidden="true"><path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/></svg><span data-i="insT"></span></h3>
+    <ul data-l="ins"></ul>
   </div>
   <div class="tabs" role="tablist">
-    <button type="button" data-p="p-when" aria-expanded="false">When to Use</button>
-    <button type="button" data-p="p-pearls" aria-expanded="false">Pearls/Pitfalls</button>
-    <button type="button" data-p="p-why" aria-expanded="false">Why Use</button>
+    <button type="button" data-p="p-when" aria-expanded="false" data-i="tWhen"></button>
+    <button type="button" data-p="p-pearls" aria-expanded="false" data-i="tPearls"></button>
+    <button type="button" data-p="p-why" aria-expanded="false" data-i="tWhy"></button>
   </div>
-  <div class="panel" id="p-when" hidden><ul>
-    <li>Children (&lt;18 years) with EHPVO and variceal bleeding, hypersplenism or other complications in whom surgery is considered.</li>
-    <li>Not for cirrhosis, portal vein thrombosis after liver transplantation or congenital portosystemic shunts.</li></ul></div>
-  <div class="panel" id="p-pearls" hidden><ul>
-    <li>WHVP is performed through jugular access with the catheter wedged in the left hepatic vein; wedged pressure is not required.</li>
-    <li>A Rex recessus below 3 mm was associated with unsuccessful exploration in our centre; the threshold is editable for other centres.</li>
-    <li>Feasibility of meso-Rex bypass is confirmed only at surgery; always plan a fallback.</li>
-    <li>Comparative outcome data are of very low certainty.</li></ul></div>
-  <div class="panel" id="p-why" hidden><ul>
-    <li>Meso-Rex bypass restores hepatopetal flow and is preferred by Baveno VIII when the intrahepatic portal system is patent and expertise is available.</li>
-    <li>The tool makes the anatomical basis of the choice explicit and shows families the expected risks with each option.</li></ul></div>
+  <div class="panel" id="p-when" hidden><ul data-l="when"></ul></div>
+  <div class="panel" id="p-pearls" hidden><ul data-l="pearls"></ul></div>
+  <div class="panel" id="p-why" hidden><ul data-l="why"></ul></div>
 
 <style>
 .rows{margin-top:18px}
@@ -92,19 +88,19 @@ a{color:var(--grn2);font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid #7cc49b;outline-offset:2px}
 </style>
   <form id="f" class="rows" autocomplete="off" onsubmit="return false">
-    <p class="sec">Child</p>
-    <div class="row"><label for="age">Age</label><div class="num"><input id="age" type="number" min="0" max="18" step="0.1" inputmode="decimal" placeholder="0 – 18"><span>years</span></div></div>
-    <div class="row"><label for="wt">Weight <span class="sub">Optional</span></label><div class="num"><input id="wt" type="number" min="1" max="150" step="0.1" inputmode="decimal" placeholder="Norm: 3 – 80"><span>kg</span></div></div>
-    <div class="row"><span class="lab">Previous variceal bleeding</span><div class="seg" data-k="bleed"></div></div>
-    <p class="sec">Wedged hepatic venous portography (WHVP)</p>
-    <div class="row"><span class="lab">Left portal vein visualised</span><div class="seg" data-k="lpv"></div></div>
-    <div class="row"><label for="rex">Rex recessus diameter</label><div class="num"><input id="rex" type="number" min="0" max="20" step="0.1" inputmode="decimal" placeholder="e.g. 4.0"><span>mm</span></div></div>
-    <div class="row"><label for="cut">Rex threshold <span class="sub">Institutional; default 3 mm</span></label><div class="num"><input id="cut" type="number" min="1" max="10" step="0.5" inputmode="decimal" value="3"><span>mm</span></div></div>
-    <p class="sec">Venous anatomy (Doppler, CT)</p>
-    <div class="row"><span class="lab">Superior mesenteric vein suitable for anastomosis</span><div class="seg" data-k="smv"></div></div>
-    <div class="row"><span class="lab">Splenic vein suitable for distal splenorenal shunt</span><div class="seg" data-k="sv"></div></div>
-    <div class="row"><span class="lab">Left renal vein suitable</span><div class="seg" data-k="lrv"></div></div>
-    <div class="row"><span class="lab">Previous splenectomy</span><div class="seg" data-k="splx"></div></div>
+    <p class="sec" data-i="secChild"></p>
+    <div class="row"><label for="age" data-i="age"></label><div class="num"><input id="age" type="number" min="0" max="18" step="0.1" inputmode="decimal" placeholder="0 – 18"><span data-i="years"></span></div></div>
+    <div class="row"><label for="wt"><span data-i="weight"></span> <span class="sub" data-i="optional"></span></label><div class="num"><input id="wt" type="number" min="1" max="150" step="0.1" inputmode="decimal" data-ip="wtPh"><span data-i="kg"></span></div></div>
+    <div class="row"><span class="lab" data-i="bleed"></span><div class="seg" data-k="bleed"></div></div>
+    <p class="sec" data-i="secWhvp"></p>
+    <div class="row"><span class="lab" data-i="lpv"></span><div class="seg" data-k="lpv"></div></div>
+    <div class="row"><label for="rex" data-i="rexD"></label><div class="num"><input id="rex" type="number" min="0" max="20" step="0.1" inputmode="decimal" data-ip="rexPh"><span data-i="mm"></span></div></div>
+    <div class="row"><label for="cut"><span data-i="cut"></span> <span class="sub" data-i="cutSub"></span></label><div class="num"><input id="cut" type="number" min="1" max="10" step="0.5" inputmode="decimal" value="3"><span data-i="mm"></span></div></div>
+    <p class="sec" data-i="secVein"></p>
+    <div class="row"><span class="lab" data-i="smv"></span><div class="seg" data-k="smv"></div></div>
+    <div class="row"><span class="lab" data-i="sv"></span><div class="seg" data-k="sv"></div></div>
+    <div class="row"><span class="lab" data-i="lrv"></span><div class="seg" data-k="lrv"></div></div>
+    <div class="row"><span class="lab" data-i="splx"></span><div class="seg" data-k="splx"></div></div>
   </form>
 
 <style>
@@ -127,16 +123,16 @@ button:focus-visible,input:focus-visible{outline:3px solid #7cc49b;outline-offse
 .reset{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;margin-top:14px}
 </style>
   <section class="res" aria-live="polite">
-    <div class="top"><span class="lbl">Result:</span><span class="hint" id="rhint">Please fill out required fields.</span></div>
+    <div class="top"><span class="lbl" data-i="result"></span><span class="hint" id="rhint" data-i="fill"></span></div>
     <div id="rbody" hidden><p class="op" id="vname"></p><p class="why" id="vwhy"></p></div>
   </section>
   <div class="path" id="path" hidden>
-    <div class="step" id="s-rex"><b>Meso-Rex bypass</b><span>Rex ≥ threshold, SMV suitable</span><div id="t-rex"></div></div>
-    <div class="step" id="s-war"><b>Warren shunt</b><span>splenic and left renal veins suitable</span><div id="t-war"></div></div>
-    <div class="step" id="s-sug"><b>Sugiura procedure</b><span>if no shunt is feasible</span><div id="t-sug"></div></div>
+    <div class="step" id="s-rex"><b data-i="nRex"></b><span data-i="cRex"></span><div id="t-rex"></div></div>
+    <div class="step" id="s-war"><b data-i="nWar"></b><span data-i="cWar"></span><div id="t-war"></div></div>
+    <div class="step" id="s-sug"><b data-i="nSug"></b><span data-i="cSug"></span><div id="t-sug"></div></div>
   </div>
   <div id="warns"></div>
-  <button type="button" class="reset" id="clr">Clear form</button>
+  <button type="button" class="reset" id="clr" data-i="clear"></button>
 
 <style>
 .blk{margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
@@ -152,7 +148,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7cc49b;outline-offse
 .cap{font-size:13.5px;color:var(--mut)}
 .grade{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:0 8px;margin-left:4px}
 .ch{margin:10px 0 0}
-.br{display:grid;grid-template-columns:52px minmax(0,1fr) 120px;gap:10px;align-items:center;margin:0 0 8px}
+.br{display:grid;grid-template-columns:60px minmax(0,1fr) 128px;gap:10px;align-items:center;margin:0 0 8px}
 .br .lb{font-size:14px;font-weight:600}
 .track{position:relative;height:28px;border-left:1.5px solid var(--mut);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(100%/3) 100%;background-position:-1px 0}
 .bar{position:absolute;left:0;top:6px;height:16px;border-radius:0 4px 4px 0;transition:width .3s}
@@ -162,7 +158,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7cc49b;outline-offse
 .ci::before{left:0}.ci::after{right:0}
 .val{text-align:right;white-space:nowrap;line-height:1.2}
 .val b{font-size:19px;display:block}.val span{font-size:12.5px;color:var(--mut)}
-.ax{display:grid;grid-template-columns:52px minmax(0,1fr) 120px;gap:10px}
+.ax{display:grid;grid-template-columns:60px minmax(0,1fr) 128px;gap:10px}
 .ax div{position:relative;height:16px;font-size:12px;color:var(--mut)}
 .ax i{position:absolute;font-style:normal;transform:translateX(-50%)}
 .ax i:first-child{transform:none}
@@ -177,34 +173,26 @@ button:focus-visible,input:focus-visible{outline:3px solid #7cc49b;outline-offse
 </style>
   <section class="blk">
     <div class="evhead">
-      <div><h2>Evidence: meso-Rex bypass vs portosystemic shunt</h2>
-      <p class="mut">Meta-analysis of 17 cohorts, 681 children. No difference has been shown; certainty of evidence is very low (GRADE). Risks are shown as percentages of children.</p></div>
-      <div class="eraseg" id="era" role="group" aria-label="Study period"><button type="button" data-v="all" aria-pressed="true">All studies</button><button type="button" data-v="new" aria-pressed="false">After 2015</button></div>
+      <div><h2 data-i="evH"></h2>
+      <p class="mut" data-i="evP"></p></div>
+      <div class="eraseg" id="era" role="group"><button type="button" data-v="all" aria-pressed="true" data-i="eraAll"></button><button type="button" data-v="new" aria-pressed="false" data-i="eraNew"></button></div>
     </div>
     <div class="oc" id="oc"></div>
-    <div class="key"><span><i style="background:var(--grn)"></i>Meso-Rex bypass: estimated risk</span><span><i style="background:var(--acc)"></i>Portosystemic shunt: observed risk</span><span><i style="background:none;border-top:2px solid var(--ink);border-radius:0;height:0;width:16px;vertical-align:4px"></i>95% confidence interval</span></div>
+    <div class="key"><span><i style="background:var(--grn)"></i><span data-i="kRex"></span></span><span><i style="background:var(--acc)"></i><span data-i="kShunt"></span></span><span><i style="background:none;border-top:2px solid var(--ink);border-radius:0;height:0;width:16px;vertical-align:4px"></i><span data-i="kCi"></span></span></div>
     <p class="cap" id="eranote" style="margin-top:10px"></p>
   </section>
 
   <section class="blk">
-    <h2>Physiological outcomes</h2>
-    <p class="mut" style="margin:0">Reported in individual cohorts without adjustment for confounding. They support the physiological rationale for meso-Rex bypass but do not prove it is superior.</p>
-    <ul class="plist">
-      <li><b>Platelets</b><span class="d">+48.6 ×10⁹/L after Rex</span><span class="cap">5 of 5 cohorts favour Rex; pooled from 2 cohorts, 95% CI 20.6–76.5</span></li>
-      <li><b>Coagulation</b><span class="d">3 of 3 cohorts</span><span class="cap">greater improvement after Rex</span></li>
-      <li><b>Ammonia</b><span class="d">1 cohort</span><span class="cap">fell after Rex, rose after shunt</span></li>
-      <li><b>Growth</b><span class="d">2 of 3 cohorts</span><span class="cap">favour Rex</span></li>
-      <li><b>Neurocognition</b><span class="d">1 cohort</span><span class="cap">fluid ability improved only after Rex</span></li>
-      <li><b>Mortality (4 cohorts)</b><span class="d">0/74 vs 2/42</span><span class="cap">one death after shunt was procedure-related; not pooled</span></li>
-      <li><b>Baveno VIII</b><span class="d">Rex preferred</span><span class="cap">when the intrahepatic portal system is patent and expertise is available; otherwise recanalisation, endoscopic therapy or a distal splenorenal shunt</span></li>
-    </ul>
+    <h2 data-i="phH"></h2>
+    <p class="mut" style="margin:0" data-i="phP"></p>
+    <ul class="plist" id="plist"></ul>
   </section>
 
   <section class="blk">
-    <h2>Summary for parents</h2>
-    <p class="mut" style="margin:0">Generated from the data entered. Check and complete it before giving it to the family.</p>
+    <h2 data-i="parH"></h2>
+    <p class="mut" style="margin:0" data-i="parP"></p>
     <div class="ptext" id="ptext"></div>
-    <div class="btns"><button type="button" class="cp" id="cp">Copy text</button><span class="small mut" id="cpmsg" role="status"></span></div>
+    <div class="btns"><button type="button" class="cp" id="cp" data-i="copy"></button><span class="small mut" id="cpmsg" role="status"></span></div>
   </section>
 </main>
 
@@ -218,52 +206,168 @@ button:focus-visible,input:focus-visible{outline:3px solid #7cc49b;outline-offse
 </style>
 <aside class="side">
   <section>
-    <h2>About the Creators</h2>
-    <div class="who"><img class="av" src="data:image/jpeg;base64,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" alt="Konstantin Semash" width="52" height="52"><div><b>Konstantin Semash</b><span>MD, PhD · <a href="https://orcid.org/0000-0001-5830-5235">ORCID</a></span></div></div>
-    <div class="who"><img class="av" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACgAKADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD6pooooAKKKKACiiigAooooAKKM0xpo1ba0iBvQkZoAfRRmigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKpX+q29iMO26Tsi9f8A61Z3iHxJHpsn2KA7rt03+ojXOMn3rmkmeRi7lmdjkk9TWVSry6G9KjzavY0dUefWztmuZ4IOf3UEhQH/AHiOTWcvg7SXALWccjHu3JNaNq4I5U/jV+N1xjGPqKxU29zdwS0RzyaJe6ZIH0q/uLQA52ByyH6qciuo0nXmdFh1HYk448xRhH/wqtI64J21n3DKcgAiqVRon2SkdqCGGRyKK4W08TyaJPCLp86e7COQn/ljk8P/ALuTgjtnPY13I5reMubU5ZwcXZi0UUVRIUUUUAFFFFABRRRQAUUUUAFI5CqSxwAMk+lLWb4mvBp/h7UrskDyraRhn12nFDA8kstZbWtcvr+Qn/SZC6g9kHCj8ABXTW0i49fxrhtNePSrFJrglVRAWIHOMdBVb/hJ/FeqNI2i2SRRA4RJBnI9z61wy1dz0IaRPVbaRARyRntVwEZyGrw2P4ieNNHvPI1nSoAuerDbke1d/ofipdVtFlRWVj1Xrj2pppaD3O1LKI8Fhk9qpyBTkgZOOMV5z4n8f6nZSG20qJHuc4w4zmq+lz/EnUlE9x9igiYdN+Dii6a0FqjqvEGHtZI2GVIII9QeK6z4a6tLqnheFLhzJcWTtaSOerbcbT+Kla84ttW1GRhp2sxJ5+SI5l6OPQ12fwwf7Nd6zp7HBEkc6j2K7f8A2UVdCWtjHEK6ud9RRRXUcoUUUUAFFFFABRRRQAUUUUAFc38RlaTwXqcadZEWP/vp1B/nW/dSmC3llVS5RCwUd8DOK8Rb4vX+s6Q8N7axQG5lEIGNy4J7Z6EVE5qOjNadJzTkuhQ8TWjNabUVjGCC2BkYFcvNqni4Qumh2CDy8bEk/jGeeMjn6mvTtHZbuPy2VWz60y6+HcN3MZo7u8iZjkiOUqDXGr3O5LQ4JdM8RalY27atHbwTzg+dGsoxHzxlCx7d1/Kuz+G2iPpktxaXTK54Kkenf8K27bwfYaDE05iBYDJd2LE/VjzU2gBZ9Qa4RgwPyjHpTtdh0OR8X+HLw6pPfae8MZXjBIBJ9s8fnXHXNr46W9iTTrqxFqwUzSs4kcHPzcnr7YwK9rvoY47hlnVGikOGDCqMnw30a6b7RHCQDyVWRlH5A80KNnoJtWsziPDlrrM9wqajJDOqNlJYnyYyOxzzz+NeleDbRotfubgDCtahG+ofI/Qmm2+h2mlwCK3hVABwBXL+ItcvNBubeaycq5lWNk3YDhgRg/jiiF4SuyZx5o2R7BuB6EUtec/CW51+ebXBrt080izJsQrhUGD932PH5V6NXXTnzRucdWn7ObiFFFFWZhRRRQAUUUUAFFFFACMAwwelfOvxO0SPQI3t4Iyot7kz4A6qcMD9ODX0XXL+OPA9v4vswvmm3u41KxygZBB/hYdx/Ks6kOY2o1ORtPZnlnhbXY0COXG1wGX3BrvbfxBCsYIYcdq+e9K1p7KWTTboeRPbyNC4PGwhiCPzFbeta3e2mizXVvKR5eFJJ4yTgVzO6Z1waa1PTvEfiyC7s7hRIreUhbYD97HavLR8Xr2315orWExQBeJAwwT6Y6isXTvGtoNHntBunu5FJdiOrfWuPl03VtVu5ZLezmkdxnAGCB7ZpqLb1B1Fb3T1Wz+LerXniRYJrISWky+WjFtzO2cYx6V6VB4uXSbtLRpf3bj5SegPcV86aDJqOktG8tnPC0R4Z15Bz3/Kuw17x/b3mnW9ncgx3OcpIRgowH8qTi1sNVIte8e33WvRyRFt4zjPBrgNf1a3u9VsIbhwqT3aLvfhVxk5PpXPaL4kkudJ8+VxlFySD1NM+HcFz42+I9hDIVa1sy9xKj8rtUYHHqSw/KlG8mKUopH0P4QjB003SHKTtuQ4xuUcA/jW9TIo0ijWNAFVRgAdhT67YqyscE5c0mwooopkhRRRQAUUUUAFFFFABQRkUUUAfJ37QHhz/hGfH8t7EhS11hRdqw6CQfK4/PB/4FXFnxKs+gzWk7EncAf8a+lP2h/Cg8Q+BJL+JN11pL/aUwMkp0cflg/8Br5Akdonf5DgnBU9T/k1lKGptGTSOwt/BK3ulWtxaXk9lPImd6NhW57iui8P+BNZZW3a/ZoE43MrB/qQKPh9qUOsWJ0qV8GP5I8+vtU2sQa9oUcjQNKQgPIHT8ay5rOzOqny2ubEvwyW6tw0/im6llPGyCDYpPrlv8KyNc+Etjp+g3uo/wBqXd1fQIXjMsg2rjrUfg6bXfEt/l7i5MagBtzfyzXc+MVOk+Er9JAf9SVxUylrZIbalHU8cTUv7K0EW0M5d5mBGey9CPzr2v8AZi0nzDrGtlccJZq3Ynlmx/47XzgsjSOsceSE3EKRzX3B8M/C8PhDwTpWlxcuIRLM+MF5XG5ifxOPoBW8YWdzknK6sdTRRRWpiFFFFABRRRQAUUUUAFFFGaACijIFc74r8b6X4Us55biTzriJC4toyN54zz/dHuaaTbshNpblzxZALnwzq0LDIezlGP8AgJr4T8V2xsNQYkBVckqMfn+Fe9+JvG+teLr2ENqM9lZRjzja2r7Fk9Fc9WHPPrXnnjXQRqNtuRAZVxtbHIGRmspS5ZWZvTg3C55/4c1m60u/iuYmVfLIGOgPUV6WvxW+2QtDdxRMFXBPUNkV5bc2ZtjJEUZWT8CffBqhIQu3DOfTNEoqWooycD1jTviNFpkEkdokaBvvbR79RWT4t+Ic+u6a1u8xKDsfY8150bqQcg7fUiprSOS/lSGMNlmC7vUnt+VHs0tRuo3ob3hKzk1TV4gyllDbn2jgDtX3ppl3b3llDJbSpLHtA3Kc9q+WfAHheGxtwqLuPVpCOWNesabrNxoqWktu5UtIsTjs4JI5HenR/eStEmulTimz1misPRvFdjqtw9kZBDexfehc8sPVfUVuZFaSi4u0kZRknsFFGaKQwooooAKKQ8Vg69400jQFZbi4Es46QRYZvx7D8aunTlUfLBXZE6kYK8nZG/WJr3i7SfDykXlwDL2gjG5z+Hb8a811z4lavqu6K0I0+A9ozmQj3b/DFcfIzSuWZyWY5Ynkk+9e5hMinLWs7eSPKr5rFaUlfzZ13iL4r6xqIeLS0XToDx5g+aU/j0H4VxOm7r2a9tbhnnluB5u52yZOMMCT3xzUkkYK+/t2qrLC4dZYm8uVGyjDse34V7Usto+xdOmrHmxxs/aKc3co+TcWD+S53SQDg/8APWPsR/I+4qd5I7y3GCCD0rYmhh8RWRaN/Iv4eWUDJjP94Duh9K5d47ixnkUxFHXmWIHIHoynuDXxuOwslJtq0luj6jB4mNkr6PY5/W/D32hy2CCa5K68OXkVwMxl4zwu3t7H0r1qLy7qMPgEGnLpcUhztGPpXmxm0ehKmpHkCeFr5yqrAxLHkY4xXe+FvBkVkkYKbpjyzH19vSumWySNwAgrZ0+3WBdzBQ/bNDnKWiGoRhqzU0y0jtLdIR8uR8zegq5ZZ1S9E3S2tWKoegeTGPyUfrWbEk2o3P2K2JXo00o58tP/AIo9hWjrN7BpNiml2o2SlACox+7T3Pqa9nA4OV1BfFL8F3PIxmKVnJ/CjG1W5+16pPcxOykP+7dTgjHAINbej/EvX9H2rcSLqMA42z8OB7OOfzzXMqjYznimuufp9a+ylg6U4KE43SPlo4mpGbnF2Z7Ho3xR0LU9qXDvYTHjbOPlz7MOPzxXXwzJPGskbq6MMhlOQfxr5qCc4PI/lWjpOvar4fcPpl9JEveLO6M/VTxXjYnIE9aD+TPSoZu1pVR9D0V5povxeRnWHWrIxes9vll/Feo/DNegadqllq1utxY3MVxEf4kbOPr6V4GIwlWg7VI2PYo4mnVV4M8l8RfEXVNW3Q2zfY7c8bIz8x+rf4YrkySx3HJJ7nv9aaSAePp0oyTjnA/lX3eHwlOjG0FY+Rq4mdWV5u4EHAH9KMDPP+FGdxB554oODjFdKRlzCHAGDSFV6fjTjjJprewzQkHMViHt7hLiB/KniOUde3sfUH0rSaC38SWxC4t7+3ySAPuepHqh7jtVB/nX7uc1ADJHIssUjwyocrIh5H/1vY1xY7ARxEbrSS2f+fkdeFxbouz+EihsJra8MUqGOXGWjzww9VPcf5Nbltpq3CDHOOcVZsr+y1iJbbVFjiuM5V/uqx9VPVDVs6feaaWciSWIA7XC5kXjjIHDj3HNfF4vLpRnytWl+D9D6nC49ON07r8UUpbOKyGWAaUjhaqwrc3tw1tYgeZ0lmblIf8AFvbtWpa2E2t7JIXeG1frL/HN67fQe9WrzUbPw/bixsI4zcLxgcpEfU+pq8JgXzcqV5du3qRi8bzK7do/mRT3Nv4ZsxZ2mGuX+bk5bPeR/wCgrnndppGZ2Z3c5Zj1Y+9Ryu8srSu7O8h3M7clj6mnRhiy9xmvs8Hgo0I95PdnzGJxLrPslsiduQBtxQcD059qY7AsM8jNPY8e9ddjluRvwueRTl+cD+tIxwp560W5BLGm0FxzIpFT2GqXugz/AG2wuHhlUbjtPDD0I71WLfNx29aZOxMbgdxgVnOkprllsOM3F3W421uEu4BIhG1hmhiQR1OTWPosn2C/utPPCgiWLd/dPX9f51qzttI/OtYoznoySOTdIQTT35/iFVIWJuX9Nqn+dWj6KPeqJuKvtRnP940i5IyBSFvU80h3EOCME7aiwAxPTmpBkk8Ypj8chfamO4xlZMHqvcVsaR4iuNLeNZl+1WgI+Q/eh91/wrKKl4+hqu07Qj1A4Oaxr4enWjyVFdGtKtOlLmgzpr7xEiWv2PSmKk7g8uMbOTwvvjvXPKgT5Q7N3IJ6n1qNLnzTn5QTxUvJ6jrWeFwlPDx5Yf8ABLr4mdaV5jxweB+dPQ4PJNRbhxkVIpwO9dRzihiWHpUpPsMVD15FSj5lHGKTQXFK5HrxTLY43g+lPBHHXmooHCykdQaT2C4MSre1A+Z0HT5gf1pjyBHx0xmqcdzuAbk8bjj1PSnbQD//2Q==" alt="Timur Dzhanbekov" width="52" height="52"><div><b>Timur Dzhanbekov</b><span>MD, PhD · <a href="https://orcid.org/0000-0002-8857-947X">ORCID</a></span></div></div>
-    <p class="small mut" style="margin:0">National Children’s Medical Center, Tashkent, Uzbekistan</p>
+    <h2 data-i="aboutH"></h2>
+    <div class="who"><img class="av" src="data:image/jpeg;base64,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" alt="Konstantin Semash" width="52" height="52"><div><b data-i="nameKS"></b><span>MD, PhD · <a href="https://orcid.org/0000-0001-5830-5235">ORCID</a></span></div></div>
+    <div class="who"><img class="av" src="data:image/jpeg;base64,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" alt="Timur Dzhanbekov" width="52" height="52"><div><b data-i="nameTD"></b><span>MD, PhD · <a href="https://orcid.org/0000-0002-8857-947X">ORCID</a></span></div></div>
+    <p class="small mut" style="margin:0" data-i="affil"></p>
   </section>
   <section class="rel">
-    <h2>Study and Code</h2>
-    <a href="https://doi.org/10.17605/OSF.IO/H2KZM">Study protocol (OSF)</a><p>Registered pilot evaluation of this decision aid.</p>
-    <a href="https://doi.org/10.5281/zenodo.25079363">Full protocol (Zenodo)</a><p>Methods, outcome measures and pre-specified criteria.</p>
-    <a href="https://doi.org/10.5281/zenodo.25081874">Source code</a><p>Archived version, MIT licence.</p>
+    <h2 data-i="relH"></h2>
+    <a href="https://doi.org/10.17605/OSF.IO/H2KZM" data-i="r1"></a><p data-i="r1d"></p>
+    <a href="https://doi.org/10.5281/zenodo.25079363" data-i="r2"></a><p data-i="r2d"></p>
+    <a href="https://doi.org/10.5281/zenodo.25081874" data-i="r3"></a><p data-i="r3d"></p>
   </section>
   <section style="border:0">
-    <h2>Disclaimer</h2>
-    <p class="small mut" style="margin:0">Research prototype. The thresholds and algorithm reflect the practice of a single centre and require validation. The tool does not replace the decision of a multidisciplinary team.</p>
-    <p class="small mut" style="margin:10px 0 0"><b>Semash K et al.</b> EHPVO decision aid, version 1.0, 2026. doi:10.5281/zenodo.25081874</p>
+    <h2 data-i="discH"></h2>
+    <p class="small mut" style="margin:0" data-i="disc"></p>
+    <p class="small mut" style="margin:10px 0 0"><b>Semash K et al.</b> <span data-i="citeTail"></span> doi:10.5281/zenodo.25081874</p>
   </section>
 </aside>
 </div>
 
 <script>
 {
-const S={bleed:'unk',lpv:'unk',smv:'unk',sv:'unk',lrv:'unk',splx:'no'};
-const YN=[['yes','Yes'],['no','No']],YNU=[['yes','Yes'],['no','No'],['unk','Unknown']];
-const opts={bleed:YN,lpv:[['yes','Yes'],['no','No'],['unk','Not done']],smv:YNU,sv:YNU,lrv:YNU,splx:YN};
+const T={
+en:{h1:'EHPVO Decision Aid: Meso-Rex vs Shunt',sub:'Suggests the operation for children with extrahepatic portal vein obstruction and shows the expected outcomes.',doiline:'Semash K et al. · Version 1.0 ·',
+insT:'Instructions',ins:['For children with non-cirrhotic EHPVO (cavernous transformation of the portal vein) being assessed for surgery.','Requires wedged hepatic venous portography (WHVP) and Doppler ultrasound or CT of the mesenteric, splenic and left renal veins.','The final decision is made by the multidisciplinary team.'],
+tWhen:'When to Use',tPearls:'Pearls/Pitfalls',tWhy:'Why Use',
+when:['Children (<18 years) with EHPVO and variceal bleeding, hypersplenism or other complications in whom surgery is considered.','Not for cirrhosis, portal vein thrombosis after liver transplantation or congenital portosystemic shunts.'],
+pearls:['WHVP is performed through jugular access with the catheter wedged in the left hepatic vein; wedged pressure is not required.','A Rex recessus below 3 mm was associated with unsuccessful exploration in our centre; the threshold is editable for other centres.','Feasibility of meso-Rex bypass is confirmed only at surgery; always plan a fallback.','Comparative outcome data are of very low certainty.'],
+why:['Meso-Rex bypass restores hepatopetal flow and is preferred by Baveno VIII when the intrahepatic portal system is patent and expertise is available.','The tool makes the anatomical basis of the choice explicit and shows families the expected risks with each option.'],
+secChild:'Child',age:'Age',years:'years',weight:'Weight',optional:'Optional',kg:'kg',wtPh:'Norm: 3 – 80',bleed:'Previous variceal bleeding',
+secWhvp:'Wedged hepatic venous portography (WHVP)',lpv:'Left portal vein visualised',rexD:'Rex recessus diameter',mm:'mm',rexPh:'e.g. 4.0',cut:'Rex threshold',cutSub:'Institutional; default 3 mm',
+secVein:'Venous anatomy (Doppler, CT)',smv:'Superior mesenteric vein suitable for anastomosis',sv:'Splenic vein suitable for distal splenorenal shunt',lrv:'Left renal vein suitable',splx:'Previous splenectomy',
+yes:'Yes',no:'No',unk:'Unknown',notdone:'Not done',
+result:'Result:',fill:'Please fill out required fields.',
+nRex:'Meso-Rex bypass',nWar:'Warren shunt',nSug:'Sugiura procedure',cRex:'Rex ≥ threshold, SMV suitable',cWar:'splenic and left renal veins suitable',cSug:'if no shunt is feasible',primary:'primary',fallback:'fallback',clear:'Clear form',
+op:{rex:'Meso-Rex bypass',war:'Distal splenorenal (Warren) shunt',sug:'Sugiura procedure'},
+w1:'No WHVP data on the left portal vein or Rex recessus diameter: feasibility of meso-Rex bypass has not been assessed.',w2:'Suitability of the superior mesenteric vein not stated.',w3:'Suitability of the splenic or left renal vein not stated.',
+w4:(r,c)=>`Rex recessus ${r} mm is below the ${c} mm threshold.`,w5:'No previous bleeding: the indication for surgery (primary or pre-primary prophylaxis) is discussed separately.',
+whyRex:(r,c,b)=>`Left portal vein visualised, Rex recessus ${r} mm (threshold ${c} mm), superior mesenteric vein suitable. Fallback if the Rex exploration fails: ${b==='war'?'distal splenorenal (Warren) shunt':'Sugiura procedure'}.`,
+whyWar:'Meso-Rex bypass not indicated by WHVP; splenic and left renal veins suitable for a distal splenorenal shunt.',
+whySug:'Neither meso-Rex bypass nor a distal splenorenal shunt is feasible with the data entered. Discuss alternatives with the multidisciplinary team: mesocaval shunt, endovascular recanalisation, endoscopic treatment.',
+evH:'Evidence: meso-Rex bypass vs portosystemic shunt',evP:'Meta-analysis of 17 cohorts, 681 children. No difference has been shown; certainty of evidence is very low (GRADE). Risks are shown as percentages of children.',
+eraAll:'All studies',eraNew:'After 2015',kRex:'Meso-Rex bypass: estimated risk',kShunt:'Portosystemic shunt: observed risk',kCi:'95% confidence interval',
+oT:['Rebleeding','Shunt or bypass dysfunction','Reintervention'],nAll:['9 cohorts, 297 children','16 cohorts, 524 children','10 cohorts, 280 children'],nNew:['no period subgroup','11 cohorts after 2015','6 cohorts after 2015'],
+vlc:'very low certainty',lRex:'Rex',lShunt:'Shunt',ci:'95% CI',obs:'observed',
+eraNoteNew:'In studies published after 2015, dysfunction and reintervention after meso-Rex bypass were no more frequent than after shunts (difference between periods: p = 0.035 and 0.041). This finding is hypothesis-generating.',
+eraNoteAll:'In earlier studies (before 2015), dysfunction and reintervention were more frequent after meso-Rex bypass; switch to “After 2015” to see contemporary estimates.',
+phH:'Physiological outcomes',phP:'Reported in individual cohorts without adjustment for confounding. They support the physiological rationale for meso-Rex bypass but do not prove it is superior.',
+ph:[['Platelets','+48.6 ×10⁹/L after Rex','5 of 5 cohorts favour Rex; pooled from 2 cohorts, 95% CI 20.6–76.5'],['Coagulation','3 of 3 cohorts','greater improvement after Rex'],['Ammonia','1 cohort','fell after Rex, rose after shunt'],['Growth','2 of 3 cohorts','favour Rex'],['Neurocognition','1 cohort','fluid ability improved only after Rex'],['Mortality (4 cohorts)','0/74 vs 2/42','one death after shunt was procedure-related; not pooled'],['Baveno VIII','Rex preferred','when the intrahepatic portal system is patent and expertise is available; otherwise recanalisation, endoscopic therapy or a distal splenorenal shunt']],
+parH:'Summary for parents',parP:'Generated from the data entered. Check and complete it before giving it to the family.',copy:'Copy text',copied:'Copied',copyErr:'Could not copy: please select the text manually',parEmpty:'The summary will appear after the patient’s data are entered.',
+par:{who:(a,w)=>a?`For your child (${a} years${w?', '+w+' kg':''})`:'For your child',lead:(who,op)=>`${who}, based on the examinations, the surgical team suggests ${op}.`,low:{rex:'a meso-Rex bypass',war:'a distal splenorenal (Warren) shunt',sug:'a Sugiura procedure'},
+rex:b=>'This operation restores the natural blood flow to the liver: blood from the intestine again passes through the liver, as in a healthy child. Reports from different hospitals show that afterwards platelet counts, blood clotting and growth more often improve. Whether the operation is possible is finally confirmed during surgery; if the vessel inside the liver is not suitable, the surgeons will perform the fallback option: '+(b==='war'?'a shunt between the splenic and the left kidney vein.':'a Sugiura procedure.'),
+war:'The vessel inside the liver is too small for a meso-Rex bypass. A shunt between the splenic vein and the left kidney vein lowers the pressure in the veins of the oesophagus and reliably protects against bleeding.',
+sug:'According to the examinations, shunt operations are not possible. The Sugiura procedure disconnects the enlarged veins of the oesophagus and stomach and reduces the risk of bleeding. Possible alternatives will be discussed by the medical team.',
+ev:'What studies show (681 children in 17 hospitals): repeat bleeding is uncommon, about 4–7 children in 100 after either operation. The shunt stops working well in about 15–16 children in 100, and some of these problems can be fixed without open surgery. It has not yet been reliably shown that one operation is better than the other.',
+fu:'After the operation, your child will need regular ultrasound checks of the vessels and follow-up with the surgeon.'},
+aboutH:'About the Creators',nameKS:'Konstantin Semash',nameTD:'Timur Dzhanbekov',affil:'National Children’s Medical Center, Tashkent, Uzbekistan',
+relH:'Study and Code',r1:'Study protocol (OSF)',r1d:'Registered pilot evaluation of this decision aid.',r2:'Full protocol (Zenodo)',r2d:'Methods, outcome measures and pre-specified criteria.',r3:'Source code',r3d:'Archived version, MIT licence.',
+discH:'Disclaimer',disc:'Research prototype. The thresholds and algorithm reflect the practice of a single centre and require validation. The tool does not replace the decision of a multidisciplinary team.',citeTail:'EHPVO decision aid, version 1.0, 2026.'},
+
+ru:{h1:'Выбор операции при EHPVO: мезо-Рекс шунт или портосистемный шунт',sub:'Предлагает операцию детям с внепечёночной обструкцией воротной вены и показывает ожидаемые исходы.',doiline:'Semash K et al. · Версия 1.0 ·',
+insT:'Инструкция',ins:['Для детей с нецирротической EHPVO (кавернозной трансформацией воротной вены), которым рассматривается хирургическое лечение.','Необходимы клиновидная печёночная портография (WHVP) и УЗДГ или КТ верхней брыжеечной, селезёночной и левой почечной вен.','Окончательное решение принимает консилиум.'],
+tWhen:'Когда применять',tPearls:'Советы и ошибки',tWhy:'Зачем применять',
+when:['Дети (<18 лет) с EHPVO и варикозными кровотечениями, гиперспленизмом или другими осложнениями, которым рассматривается операция.','Не для цирроза, тромбоза воротной вены после трансплантации печени и врождённых портосистемных шунтов.'],
+pearls:['WHVP выполняется яремным доступом, катетер заклинивается в левой печёночной вене; измерение заклинённого давления не требуется.','В нашем центре Rex recessus менее 3 мм был связан с безуспешной ревизией; порог можно изменить для других центров.','Возможность мезо-Рекс шунта подтверждается только во время операции; всегда планируйте запасной вариант.','Уверенность в сравнительных данных об исходах очень низкая.'],
+why:['Мезо-Рекс шунт восстанавливает гепатопетальный кровоток; Baveno VIII рекомендует его при проходимой внутрипечёночной системе и наличии опыта.','Инструмент делает анатомическое обоснование выбора явным и показывает семье ожидаемые риски каждого варианта.'],
+secChild:'Ребёнок',age:'Возраст',years:'лет',weight:'Масса тела',optional:'Необязательно',kg:'кг',wtPh:'Норма: 3 – 80',bleed:'Варикозное кровотечение в анамнезе',
+secWhvp:'Клиновидная печёночная портография (WHVP)',lpv:'Левая ветвь воротной вены визуализирована',rexD:'Диаметр Rex recessus',mm:'мм',rexPh:'напр. 4,0',cut:'Порог для Rex',cutSub:'Институциональный; по умолчанию 3 мм',
+secVein:'Венозная анатомия (УЗДГ, КТ)',smv:'Верхняя брыжеечная вена пригодна для анастомоза',sv:'Селезёночная вена пригодна для дистального спленоренального шунта',lrv:'Левая почечная вена пригодна',splx:'Спленэктомия в анамнезе',
+yes:'Да',no:'Нет',unk:'Неизвестно',notdone:'Не выполнена',
+result:'Результат:',fill:'Заполните обязательные поля.',
+nRex:'Мезо-Рекс шунт',nWar:'Шунт Warren',nSug:'Операция Sugiura',cRex:'Rex ≥ порога, ВБВ пригодна',cWar:'селезёночная и левая почечная вены пригодны',cSug:'если шунтирование невозможно',primary:'основная',fallback:'запасная',clear:'Очистить форму',
+op:{rex:'Мезо-Рекс шунт',war:'Дистальный спленоренальный шунт (Warren)',sug:'Операция Sugiura'},
+w1:'Нет данных WHVP о левой ветви воротной вены или диаметре Rex recessus: возможность мезо-Рекс шунта не оценена.',w2:'Пригодность верхней брыжеечной вены не указана.',w3:'Пригодность селезёночной или левой почечной вены не указана.',
+w4:(r,c)=>`Rex recessus ${r} мм — меньше порога ${c} мм.`,w5:'Кровотечений не было: показания к операции (первичная или пре-первичная профилактика) обсуждаются отдельно.',
+whyRex:(r,c,b)=>`Левая ветвь воротной вены визуализирована, Rex recessus ${r} мм (порог ${c} мм), верхняя брыжеечная вена пригодна. Запасной вариант при неудачной ревизии: ${b==='war'?'дистальный спленоренальный шунт (Warren)':'операция Sugiura'}.`,
+whyWar:'Мезо-Рекс шунт не показан по данным WHVP; селезёночная и левая почечная вены пригодны для дистального спленоренального шунта.',
+whySug:'По введённым данным невозможны ни мезо-Рекс шунт, ни дистальный спленоренальный шунт. Обсудите с консилиумом альтернативы: мезокавальный шунт, эндоваскулярную реканализацию, эндоскопическое лечение.',
+evH:'Данные исследований: мезо-Рекс шунт против портосистемного шунта',evP:'Мета-анализ 17 когорт, 681 ребёнок. Различия не доказаны; уверенность в данных очень низкая (GRADE). Риски показаны в процентах детей.',
+eraAll:'Все исследования',eraNew:'После 2015 г.',kRex:'Мезо-Рекс шунт: расчётный риск',kShunt:'Портосистемный шунт: наблюдаемый риск',kCi:'95% доверительный интервал',
+oT:['Повторное кровотечение','Дисфункция шунта','Повторное вмешательство'],nAll:['9 когорт, 297 детей','16 когорт, 524 ребёнка','10 когорт, 280 детей'],nNew:['подгруппа по периоду не выделялась','11 когорт после 2015 г.','6 когорт после 2015 г.'],
+vlc:'очень низкая уверенность',lRex:'Rex',lShunt:'Шунт',ci:'95% ДИ',obs:'наблюдаемый',
+eraNoteNew:'В исследованиях после 2015 г. дисфункция и повторные вмешательства после мезо-Рекс шунта встречались не чаще, чем после шунтов (различие между периодами: p = 0,035 и 0,041). Это наблюдение порождает гипотезу.',
+eraNoteAll:'В ранних исследованиях (до 2015 г.) дисфункция и повторные вмешательства после мезо-Рекс шунта встречались чаще; выберите «После 2015 г.», чтобы увидеть современные оценки.',
+phH:'Физиологические исходы',phP:'Описаны в отдельных когортах без поправки на конфаундеры. Поддерживают физиологическое обоснование мезо-Рекс шунта, но не доказывают его превосходство.',
+ph:[['Тромбоциты','+48,6 ×10⁹/л после Rex','5 из 5 когорт в пользу Rex; объединение 2 когорт, 95% ДИ 20,6–76,5'],['Коагуляция','3 из 3 когорт','улучшение больше после Rex'],['Аммиак','1 когорта','снижение после Rex, рост после шунта'],['Рост','2 из 3 когорт','в пользу Rex'],['Нейрокогнитивные функции','1 когорта','улучшение флюидного интеллекта только после Rex'],['Летальность (4 когорты)','0/74 против 2/42','одна смерть после шунта связана с операцией; не объединялась'],['Baveno VIII','Rex предпочтителен','при проходимой внутрипечёночной системе и наличии опыта; иначе реканализация, эндоскопия или дистальный спленоренальный шунт']],
+parH:'Текст для родителей',parP:'Собирается из введённых данных. Проверьте и дополните перед тем, как отдать семье.',copy:'Скопировать текст',copied:'Скопировано',copyErr:'Не удалось скопировать: выделите текст вручную',parEmpty:'Текст появится после ввода данных пациента.',
+par:{who:(a,w)=>a?`Вашему ребёнку (${a} лет${w?', '+w+' кг':''})`:'Вашему ребёнку',lead:(who,op)=>`${who} по результатам обследования хирургическая команда предлагает: ${op}.`,low:{rex:'мезо-Рекс шунт',war:'дистальный спленоренальный шунт (Warren)',sug:'операция Sugiura'},
+rex:b=>'Эта операция восстанавливает естественный ток крови в печень: кровь из кишечника снова проходит через печень, как у здорового ребёнка. По данным разных клиник, после неё чаще повышаются тромбоциты, улучшаются свёртываемость крови и рост. Возможность операции окончательно подтверждается во время самой операции; если сосуд в печени окажется непригодным, хирурги выполнят запасной вариант: '+(b==='war'?'шунт между селезёночной и левой почечной веной.':'операцию Sugiura.'),
+war:'Сосуд внутри печени слишком мал для мезо-Рекс шунта. Шунт между селезёночной и левой почечной веной снижает давление в венах пищевода и надёжно защищает от кровотечений.',
+sug:'По данным обследования шунтирующие операции невозможны. Операция Sugiura разобщает расширенные вены пищевода и желудка и снижает риск кровотечения. Возможные альтернативы обсудит консилиум.',
+ev:'Что известно из исследований (681 ребёнок в 17 клиниках): повторное кровотечение бывает редко — примерно у 4–7 детей из 100 после любой из операций. Нарушение работы шунта бывает примерно у 15–16 детей из 100, и часть таких нарушений удаётся исправить без открытой операции. Надёжно доказать, что одна операция лучше другой, пока не удалось.',
+fu:'После операции ребёнку нужны регулярные УЗИ сосудов и наблюдение у хирурга.'},
+aboutH:'Авторы',nameKS:'Константин Сёмаш',nameTD:'Тимур Джанбеков',affil:'Национальный детский медицинский центр, Ташкент, Узбекистан',
+relH:'Исследование и код',r1:'Протокол исследования (OSF)',r1d:'Зарегистрированная пилотная оценка этого инструмента.',r2:'Полный протокол (Zenodo)',r2d:'Методы, исходы и заранее заданные критерии.',r3:'Исходный код',r3d:'Архивная версия, лицензия MIT.',
+discH:'Отказ от ответственности',disc:'Исследовательский прототип. Пороги и алгоритм отражают практику одного центра и требуют валидации. Инструмент не заменяет решение мультидисциплинарной команды.',citeTail:'EHPVO decision aid, версия 1.0, 2026.'},
+
+uz:{h1:'EHPVO da operatsiyani tanlash: Mezo-Reks shunt yoki portosistem shunt',sub:'Darvoza venasining jigardan tashqari obstruksiyasi bo‘lgan bolalar uchun operatsiyani taklif qiladi va kutilayotgan natijalarni ko‘rsatadi.',doiline:'Semash K et al. · Versiya 1.0 ·',
+insT:'Yo‘riqnoma',ins:['Jarrohlik davolash ko‘rib chiqilayotgan, sirrozsiz EHPVO (darvoza venasining kavernoz transformatsiyasi) bo‘lgan bolalar uchun.','Jigar venasining ponasimon portografiyasi (WHVP) hamda yuqori tutqich, taloq va chap buyrak venalarining dopplerografiyasi yoki KT si talab qilinadi.','Yakuniy qarorni konsilium qabul qiladi.'],
+tWhen:'Qachon qo‘llash',tPearls:'Maslahatlar va xatolar',tWhy:'Nima uchun qo‘llash',
+when:['Varikoz qon ketish, gipersplenizm yoki boshqa asoratlari bo‘lgan va operatsiya ko‘rib chiqilayotgan EHPVO li bolalar (<18 yosh).','Sirroz, jigar transplantatsiyasidan keyingi darvoza venasi trombozi va tug‘ma portosistem shuntlar uchun emas.'],
+pearls:['WHVP bo‘yinturuq venasi orqali bajariladi, kateter chap jigar venasiga qistiriladi; qistirilgan bosimni o‘lchash shart emas.','Markazimizda 3 mm dan kichik Rex recessus muvaffaqiyatsiz reviziya bilan bog‘liq bo‘lgan; boshqa markazlar chegarani o‘zgartirishi mumkin.','Mezo-Reks shunt imkoniyati faqat operatsiya vaqtida tasdiqlanadi; har doim zaxira variantni rejalashtiring.','Natijalar bo‘yicha qiyosiy ma’lumotlarning ishonchliligi juda past.'],
+why:['Mezo-Reks shunt jigarga tabiiy qon oqimini tiklaydi; Baveno VIII uni jigar ichidagi tizim o‘tkazuvchan va tajriba mavjud bo‘lganda tavsiya qiladi.','Vosita tanlovning anatomik asosini aniq ko‘rsatadi va oilaga har bir variant xavflarini tushuntiradi.'],
+secChild:'Bola',age:'Yoshi',years:'yosh',weight:'Vazni',optional:'Ixtiyoriy',kg:'kg',wtPh:'Me’yor: 3 – 80',bleed:'Anamnezda varikoz qon ketish',
+secWhvp:'Jigar venasining ponasimon portografiyasi (WHVP)',lpv:'Darvoza venasining chap shoxi ko‘rindi',rexD:'Rex recessus diametri',mm:'mm',rexPh:'masalan, 4,0',cut:'Rex uchun chegara',cutSub:'Markaz chegarasi; standart 3 mm',
+secVein:'Venalar anatomiyasi (dopplerografiya, KT)',smv:'Yuqori tutqich venasi anastomoz uchun yaroqli',sv:'Taloq venasi distal splenorenal shunt uchun yaroqli',lrv:'Chap buyrak venasi yaroqli',splx:'Anamnezda splenektomiya',
+yes:'Ha',no:'Yo‘q',unk:'Noma’lum',notdone:'Bajarilmagan',
+result:'Natija:',fill:'Majburiy maydonlarni to‘ldiring.',
+nRex:'Mezo-Reks shunt',nWar:'Warren shunti',nSug:'Sugiura operatsiyasi',cRex:'Rex ≥ chegara, YuTV yaroqli',cWar:'taloq va chap buyrak venalari yaroqli',cSug:'shunt qo‘yish imkonsiz bo‘lsa',primary:'asosiy',fallback:'zaxira',clear:'Formani tozalash',
+op:{rex:'Mezo-Reks shunt',war:'Distal splenorenal (Warren) shunt',sug:'Sugiura operatsiyasi'},
+w1:'Darvoza venasining chap shoxi yoki Rex recessus diametri bo‘yicha WHVP ma’lumotlari yo‘q: mezo-Reks shunt imkoniyati baholanmagan.',w2:'Yuqori tutqich venasining yaroqliligi ko‘rsatilmagan.',w3:'Taloq yoki chap buyrak venasining yaroqliligi ko‘rsatilmagan.',
+w4:(r,c)=>`Rex recessus ${r} mm — ${c} mm chegarasidan kichik.`,w5:'Qon ketish bo‘lmagan: operatsiyaga ko‘rsatmalar (birlamchi yoki birlamchidan oldingi profilaktika) alohida muhokama qilinadi.',
+whyRex:(r,c,b)=>`Darvoza venasining chap shoxi ko‘rindi, Rex recessus ${r} mm (chegara ${c} mm), yuqori tutqich venasi yaroqli. Reviziya muvaffaqiyatsiz bo‘lsa zaxira variant: ${b==='war'?'distal splenorenal (Warren) shunt':'Sugiura operatsiyasi'}.`,
+whyWar:'WHVP bo‘yicha mezo-Reks shunt ko‘rsatilmagan; taloq va chap buyrak venalari distal splenorenal shunt uchun yaroqli.',
+whySug:'Kiritilgan ma’lumotlarga ko‘ra na mezo-Reks shunt, na distal splenorenal shunt bajarib bo‘lmaydi. Konsilium bilan muqobil variantlarni muhokama qiling: mezokaval shunt, endovaskulyar rekanalizatsiya, endoskopik davolash.',
+evH:'Tadqiqot ma’lumotlari: mezo-Reks shunt va portosistem shunt',evP:'17 ta kogorta, 681 bola bo‘yicha meta-tahlil. Farq isbotlanmagan; ma’lumotlarning ishonchliligi juda past (GRADE). Xavflar bolalar foizida ko‘rsatilgan.',
+eraAll:'Barcha tadqiqotlar',eraNew:'2015-yildan keyin',kRex:'Mezo-Reks shunt: hisoblangan xavf',kShunt:'Portosistem shunt: kuzatilgan xavf',kCi:'95% ishonch oralig‘i',
+oT:['Qayta qon ketish','Shunt disfunksiyasi','Qayta aralashuv'],nAll:['9 ta kogorta, 297 bola','16 ta kogorta, 524 bola','10 ta kogorta, 280 bola'],nNew:['davr bo‘yicha kichik guruh ajratilmagan','2015-yildan keyingi 11 ta kogorta','2015-yildan keyingi 6 ta kogorta'],
+vlc:'juda past ishonchlilik',lRex:'Rex',lShunt:'Shunt',ci:'95% IO',obs:'kuzatilgan',
+eraNoteNew:'2015-yildan keyingi tadqiqotlarda mezo-Reks shuntdan keyin disfunksiya va qayta aralashuvlar shuntlardan keyingidan ko‘p uchramagan (davrlar orasidagi farq: p = 0,035 va 0,041). Bu kuzatuv faqat gipoteza beradi.',
+eraNoteAll:'Oldingi tadqiqotlarda (2015-yilgacha) mezo-Reks shuntdan keyin disfunksiya va qayta aralashuvlar ko‘proq uchragan; zamonaviy baholarni ko‘rish uchun «2015-yildan keyin» ni tanlang.',
+phH:'Fiziologik natijalar',phP:'Alohida kogortalarda, chalkashtiruvchi omillarga tuzatishsiz tavsiflangan. Mezo-Reks shuntning fiziologik asosini qo‘llab-quvvatlaydi, lekin uning ustunligini isbotlamaydi.',
+ph:[['Trombotsitlar','Rex dan keyin +48,6 ×10⁹/l','5 ta kogortadan 5 tasi Rex foydasiga; 2 ta kogorta birlashtirilgan, 95% IO 20,6–76,5'],['Koagulyatsiya','3 ta kogortadan 3 tasi','Rex dan keyin ko‘proq yaxshilanish'],['Ammiak','1 ta kogorta','Rex dan keyin pasaygan, shuntdan keyin oshgan'],['O‘sish','3 ta kogortadan 2 tasi','Rex foydasiga'],['Neyrokognitiv funksiyalar','1 ta kogorta','fluid qobiliyatlar faqat Rex dan keyin yaxshilangan'],['O‘lim (4 ta kogorta)','0/74 va 2/42','shuntdan keyingi bitta o‘lim operatsiya bilan bog‘liq; birlashtirilmagan'],['Baveno VIII','Rex afzal','jigar ichidagi tizim o‘tkazuvchan va tajriba mavjud bo‘lganda; aks holda rekanalizatsiya, endoskopiya yoki distal splenorenal shunt']],
+parH:'Ota-onalar uchun matn',parP:'Kiritilgan ma’lumotlardan tuziladi. Oilaga berishdan oldin tekshiring va to‘ldiring.',copy:'Matnni nusxalash',copied:'Nusxalandi',copyErr:'Nusxalab bo‘lmadi: matnni qo‘lda belgilang',parEmpty:'Bemor ma’lumotlari kiritilgandan keyin matn paydo bo‘ladi.',
+par:{who:(a,w)=>a?`Farzandingiz (${a} yosh${w?', '+w+' kg':''})`:'Farzandingiz',lead:(who,op)=>`${who} uchun tekshiruv natijalariga ko‘ra jarrohlar jamoasi quyidagini taklif qiladi: ${op}.`,low:{rex:'mezo-Reks shunt',war:'distal splenorenal (Warren) shunt',sug:'Sugiura operatsiyasi'},
+rex:b=>'Bu operatsiya jigarga tabiiy qon oqimini tiklaydi: ichakdan kelgan qon sog‘lom boladagi kabi yana jigar orqali o‘tadi. Turli klinikalar ma’lumotlariga ko‘ra, undan keyin trombotsitlar, qon ivishi va o‘sish ko‘proq yaxshilanadi. Operatsiya imkoniyati yakuniy ravishda operatsiya vaqtida tasdiqlanadi; agar jigar ichidagi tomir yaroqsiz bo‘lsa, jarrohlar zaxira variantni bajaradi: '+(b==='war'?'taloq va chap buyrak venasi orasida shunt.':'Sugiura operatsiyasi.'),
+war:'Jigar ichidagi tomir mezo-Reks shunt uchun juda kichik. Taloq venasi va chap buyrak venasi orasidagi shunt qizilo‘ngach venalaridagi bosimni pasaytiradi va qon ketishdan ishonchli himoya qiladi.',
+sug:'Tekshiruv natijalariga ko‘ra shunt operatsiyalarini bajarib bo‘lmaydi. Sugiura operatsiyasi qizilo‘ngach va oshqozonning kengaygan venalarini ajratadi va qon ketish xavfini kamaytiradi. Muqobil variantlarni konsilium muhokama qiladi.',
+ev:'Tadqiqotlar nimani ko‘rsatadi (17 ta klinikada 681 bola): qayta qon ketish kam uchraydi — har qanday operatsiyadan keyin 100 boladan taxminan 4–7 tasida. Shunt ishining buzilishi 100 boladan taxminan 15–16 tasida uchraydi, va bunday buzilishlarning bir qismini ochiq operatsiyasiz tuzatish mumkin. Bir operatsiya boshqasidan yaxshiroq ekani hali ishonchli isbotlanmagan.',
+fu:'Operatsiyadan keyin farzandingizga tomirlarning muntazam UTT tekshiruvi va jarroh nazorati kerak bo‘ladi.'},
+aboutH:'Mualliflar',nameKS:'Konstantin Semash',nameTD:'Timur Dzhanbekov',affil:'Milliy bolalar tibbiyot markazi, Toshkent, O‘zbekiston',
+relH:'Tadqiqot va kod',r1:'Tadqiqot protokoli (OSF)',r1d:'Ushbu vositaning ro‘yxatdan o‘tgan pilot baholash tadqiqoti.',r2:'To‘liq protokol (Zenodo)',r2d:'Usullar, natijalar va oldindan belgilangan mezonlar.',r3:'Dastur kodi',r3d:'Arxiv versiyasi, MIT litsenziyasi.',
+discH:'Mas’uliyatdan voz kechish',disc:'Tadqiqot prototipi. Chegaralar va algoritm bitta markaz tajribasini aks ettiradi va validatsiyani talab qiladi. Vosita ko‘p tarmoqli jamoa qarorini almashtirmaydi.',citeTail:'EHPVO decision aid, versiya 1.0, 2026.'}
+};
 const $=id=>document.getElementById(id);
-const KEY='ehpvo-tool-en-v2';
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(S,s.S||{});['age','wt','rex','cut'].forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({S,age:$('age').value,wt:$('wt').value,rex:$('rex').value,cut:$('cut').value}))}catch(e){}}
-function paint(){document.querySelectorAll('.seg[data-k]').forEach(el=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',S[el.dataset.k]===b.dataset.v)))}
-document.querySelectorAll('.seg[data-k]').forEach(el=>{
-  const k=el.dataset.k;
-  el.setAttribute('role','group');
-  el.innerHTML=opts[k].map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S[k]===v}">${t}</button>`).join('');
-  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;paint();run()});
-});
+const KEY='ehpvo-tool-v3';
+let L='en';
+const S={bleed:'unk',lpv:'unk',smv:'unk',sv:'unk',lrv:'unk',splx:'no'};
+const OPTS={bleed:['yes','no'],lpv:['yes','no','notdone'],smv:['yes','no','unk'],sv:['yes','no','unk'],lrv:['yes','no','unk'],splx:['yes','no']};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){if(T[s.L])L=s.L;Object.assign(S,s.S||{});['age','wt','rex','cut'].forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({L,S,age:$('age').value,wt:$('wt').value,rex:$('rex').value,cut:$('cut').value}))}catch(e){}}
+const t=k=>T[L][k];
+const fmt=x=>{const v=String(Math.round(x*10)/10);return L==='en'?v:v.replace('.',',')};
+const val=v=>v==='notdone'?'unk':v;
+function buildSegs(){document.querySelectorAll('.seg[data-k]').forEach(el=>{const k=el.dataset.k;el.setAttribute('role','group');el.innerHTML=OPTS[k].map(v=>`<button type="button" data-v="${val(v)}" aria-pressed="${S[k]===val(v)}">${t(v)}</button>`).join('')})}
+document.querySelectorAll('.seg[data-k]').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[el.dataset.k]=b.dataset.v;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));run()}));
+function applyLang(){
+  document.documentElement.lang=L==='uz'?'uz-Latn':L;
+  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});
+  document.querySelectorAll('[data-ip]').forEach(el=>{el.placeholder=t(el.dataset.ip)});
+  document.querySelectorAll('ul[data-l]').forEach(ul=>{ul.innerHTML='';t(ul.dataset.l).forEach(s=>{const li=document.createElement('li');li.textContent=s;ul.appendChild(li)})});
+  $('plist').innerHTML='';t('ph').forEach(([a,b,c])=>{const li=document.createElement('li');[['b',a],['span',b,'d'],['span',c,'cap']].forEach(([tag,txt,cls])=>{const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;li.appendChild(e)});$('plist').appendChild(li)});
+  $('lang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  buildSegs();evid();run();$('cpmsg').textContent='';
+}
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.l;applyLang()});
 ['age','wt','rex','cut'].forEach(k=>$(k).addEventListener('input',run));
-$('clr').addEventListener('click',()=>{Object.assign(S,{bleed:'unk',lpv:'unk',smv:'unk',sv:'unk',lrv:'unk',splx:'no'});['age','wt','rex'].forEach(k=>$(k).value='');$('cut').value='3';paint();run()});
+$('clr').addEventListener('click',()=>{Object.assign(S,{bleed:'unk',lpv:'unk',smv:'unk',sv:'unk',lrv:'unk',splx:'no'});['age','wt','rex'].forEach(k=>$(k).value='');$('cut').value='3';buildSegs();run()});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
   const open=b.getAttribute('aria-expanded')!=='true';
   document.querySelectorAll('.tabs button').forEach(x=>{x.setAttribute('aria-expanded','false');$(x.dataset.p).hidden=true});
   if(open){b.setAttribute('aria-expanded','true');$(b.dataset.p).hidden=false}
 }));
-
-const fmt=x=>String(Math.round(x*10)/10);
-const NAME={rex:'Meso-Rex bypass',war:'Distal splenorenal (Warren) shunt',sug:'Sugiura procedure'};
-const LOW={rex:'a meso-Rex bypass',war:'a distal splenorenal (Warren) shunt',sug:'a Sugiura procedure'};
 function empty(){return S.lpv==='unk'&&isNaN(parseFloat($('rex').value))&&S.smv==='unk'&&S.sv==='unk'&&S.lrv==='unk'}
 function decide(){
   const rex=parseFloat($('rex').value),cut=parseFloat($('cut').value)||3,w=[];
@@ -271,66 +375,54 @@ function decide(){
   const rexOK=S.lpv==='yes'&&rex>=cut&&S.smv!=='no';
   const warOK=S.sv==='yes'&&S.lrv==='yes'&&S.splx==='no';
   const warUnk=S.splx==='no'&&(S.sv==='unk'||S.lrv==='unk')&&S.sv!=='no'&&S.lrv!=='no';
-  if(!rexKnown)w.push('No WHVP data on the left portal vein or Rex recessus diameter: feasibility of meso-Rex bypass has not been assessed.');
-  if(S.smv==='unk')w.push('Suitability of the superior mesenteric vein not stated.');
-  if(warUnk)w.push('Suitability of the splenic or left renal vein not stated.');
-  if(S.lpv==='yes'&&!isNaN(rex)&&rex<cut)w.push(`Rex recessus ${fmt(rex)} mm is below the ${fmt(cut)} mm threshold.`);
+  if(!rexKnown)w.push(t('w1'));
+  if(S.smv==='unk')w.push(t('w2'));
+  if(warUnk)w.push(t('w3'));
+  if(S.lpv==='yes'&&!isNaN(rex)&&rex<cut)w.push(t('w4')(fmt(rex),fmt(cut)));
   let p,b,why;
-  if(rexOK){p='rex';b=warOK?'war':'sug';why=`Left portal vein visualised, Rex recessus ${fmt(rex)} mm (threshold ${fmt(cut)} mm), superior mesenteric vein suitable. Fallback if the Rex exploration fails: ${b==='war'?'distal splenorenal (Warren) shunt':'Sugiura procedure'}.`}
-  else if(warOK){p='war';b='sug';why='Meso-Rex bypass not indicated by WHVP; splenic and left renal veins suitable for a distal splenorenal shunt.'}
-  else{p='sug';b=null;why='Neither meso-Rex bypass nor a distal splenorenal shunt is feasible with the data entered. Discuss alternatives with the multidisciplinary team: mesocaval shunt, endovascular recanalisation, endoscopic treatment.'}
-  if(S.bleed==='no')w.push('No previous bleeding: the indication for surgery (primary or pre-primary prophylaxis) is discussed separately.');
+  if(rexOK){p='rex';b=warOK?'war':'sug';why=t('whyRex')(fmt(rex),fmt(cut),b)}
+  else if(warOK){p='war';b='sug';why=t('whyWar')}
+  else{p='sug';b=null;why=t('whySug')}
+  if(S.bleed==='no')w.push(t('w5'));
   return{p,b,why,w};
 }
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function run(){
   if(empty()){
     $('rhint').hidden=false;$('rbody').hidden=true;$('path').hidden=true;$('warns').innerHTML='';
-    $('ptext').textContent='The summary will appear after the patient’s data are entered.';save();return;
+    $('ptext').textContent=t('parEmpty');save();return;
   }
   const d=decide();
   $('rhint').hidden=true;$('rbody').hidden=false;$('path').hidden=false;
-  $('vname').textContent=NAME[d.p];$('vwhy').textContent=d.why;
-  ['rex','war','sug'].forEach(k=>{$('s-'+k).className='step'+(k===d.p?' on':k===d.b?' back':' off');$('t-'+k).innerHTML=k===d.p?'<span class="tag p">primary</span>':k===d.b?'<span class="tag b">fallback</span>':''});
-  $('warns').innerHTML=d.w.map(t=>`<p class="warn">${esc(t)}</p>`).join('');
+  $('vname').textContent=t('op')[d.p];$('vwhy').textContent=d.why;
+  ['rex','war','sug'].forEach(k=>{$('s-'+k).className='step'+(k===d.p?' on':k===d.b?' back':' off');const tg=$('t-'+k);tg.innerHTML='';if(k===d.p||k===d.b){const s=document.createElement('span');s.className='tag '+(k===d.p?'p':'b');s.textContent=t(k===d.p?'primary':'fallback');tg.appendChild(s)}});
+  $('warns').innerHTML='';d.w.forEach(x=>{const p=document.createElement('p');p.className='warn';p.textContent=x;$('warns').appendChild(p)});
   parents(d);save();
 }
-
-const OUT={
- all:[
-  {t:'Rebleeding',n:'9 cohorts, 297 children',pss:71,m:45,lo:15,hi:130,rr:'0.63 (0.22–1.82)'},
-  {t:'Shunt or bypass dysfunction',n:'16 cohorts, 524 children',pss:156,m:164,lo:110,hi:243,rr:'1.05 (0.71–1.56)'},
-  {t:'Reintervention',n:'10 cohorts, 280 children',pss:77,m:101,lo:51,hi:201,rr:'1.31 (0.66–2.62)'}],
- new:[
-  {t:'Rebleeding',n:'no period subgroup',pss:71,m:45,lo:15,hi:130,rr:'0.63 (0.22–1.82)'},
-  {t:'Shunt or bypass dysfunction',n:'11 cohorts after 2015',pss:156,m:142,lo:97,hi:212,rr:'0.91 (0.62–1.36)'},
-  {t:'Reintervention',n:'6 cohorts after 2015',pss:77,m:65,lo:26,hi:158,rr:'0.84 (0.34–2.05)'}]};
+const OUT={all:[{pss:71,m:45,lo:15,hi:130,rr:[0.63,0.22,1.82]},{pss:156,m:164,lo:110,hi:243,rr:[1.05,0.71,1.56]},{pss:77,m:101,lo:51,hi:201,rr:[1.31,0.66,2.62]}],
+ new:[{pss:71,m:45,lo:15,hi:130,rr:[0.63,0.22,1.82]},{pss:156,m:142,lo:97,hi:212,rr:[0.91,0.62,1.36]},{pss:77,m:65,lo:26,hi:158,rr:[0.84,0.34,2.05]}]};
 let era='all';
 const MAX=30,pc=x=>fmt(x/10),W=x=>Math.min(x/10/MAX*100,100);
+const f2=x=>{const v=x.toFixed(2);return L==='en'?v:v.replace('.',',')};
 function evid(){
-  $('oc').innerHTML=OUT[era].map(o=>`<div class="ocard"><h3>${o.t}</h3><div class="cap">${o.n} · RR ${o.rr} <span class="grade">very low certainty</span></div>
-  <div class="ch" role="img" aria-label="${o.t}: meso-Rex ${pc(o.m)}%, shunt ${pc(o.pss)}%">
-   <div class="br"><span class="lb">Rex</span><div class="track"><div class="bar r" style="width:${W(o.m)}%"></div><div class="ci" style="left:${W(o.lo)}%;width:${W(o.hi)-W(o.lo)}%"></div></div><div class="val"><b>${pc(o.m)}%</b><span>95% CI ${pc(o.lo)}–${pc(o.hi)}%</span></div></div>
-   <div class="br"><span class="lb">Shunt</span><div class="track"><div class="bar s" style="width:${W(o.pss)}%"></div></div><div class="val"><b>${pc(o.pss)}%</b><span>observed</span></div></div>
+  const names=t('oT'),ns=t(era==='all'?'nAll':'nNew');
+  $('oc').innerHTML=OUT[era].map((o,i)=>`<div class="ocard"><h3>${names[i]}</h3><div class="cap">${ns[i]} · RR ${f2(o.rr[0])} (${f2(o.rr[1])}–${f2(o.rr[2])}) <span class="grade">${t('vlc')}</span></div>
+  <div class="ch" role="img" aria-label="${names[i]}: Rex ${pc(o.m)}%, ${t('lShunt')} ${pc(o.pss)}%">
+   <div class="br"><span class="lb">${t('lRex')}</span><div class="track"><div class="bar r" style="width:${W(o.m)}%"></div><div class="ci" style="left:${W(o.lo)}%;width:${W(o.hi)-W(o.lo)}%"></div></div><div class="val"><b>${pc(o.m)}%</b><span>${t('ci')} ${pc(o.lo)}–${pc(o.hi)}%</span></div></div>
+   <div class="br"><span class="lb">${t('lShunt')}</span><div class="track"><div class="bar s" style="width:${W(o.pss)}%"></div></div><div class="val"><b>${pc(o.pss)}%</b><span>${t('obs')}</span></div></div>
    <div class="ax"><span></span><div><i style="left:0">0%</i><i style="left:33.33%">10%</i><i style="left:66.67%">20%</i><i style="left:100%">30%</i></div><span></span></div>
   </div></div>`).join('');
-  $('eranote').textContent=era==='new'?'In studies published after 2015, dysfunction and reintervention after meso-Rex bypass were no more frequent than after shunts (difference between periods: p = 0.035 and 0.041). This finding is hypothesis-generating.':'In earlier studies (before 2015), dysfunction and reintervention were more frequent after meso-Rex bypass; switch to “After 2015” to see contemporary estimates.';
+  $('eranote').textContent=t(era==='new'?'eraNoteNew':'eraNoteAll');
 }
 $('era').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;era=b.dataset.v;$('era').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));evid()});
-
 function parents(d){
-  const age=$('age').value,wt=$('wt').value;
-  const who=age?`For your child (${fmt(+age)} years${wt?', '+fmt(+wt)+' kg':''})`:'For your child';
-  let t=`${who}, based on the examinations, the surgical team suggests ${LOW[d.p]}.\n\n`;
-  if(d.p==='rex')t+='This operation restores the natural blood flow to the liver: blood from the intestine again passes through the liver, as in a healthy child. Reports from different hospitals show that afterwards platelet counts, blood clotting and growth more often improve. Whether the operation is possible is finally confirmed during surgery; if the vessel inside the liver is not suitable, the surgeons will perform the fallback option: '+(d.b==='war'?'a shunt between the splenic and the left kidney vein.':'a Sugiura procedure.')+'\n\n';
-  if(d.p==='war')t+='The vessel inside the liver is too small for a meso-Rex bypass. A shunt between the splenic vein and the left kidney vein lowers the pressure in the veins of the oesophagus and reliably protects against bleeding.\n\n';
-  if(d.p==='sug')t+='According to the examinations, shunt operations are not possible. The Sugiura procedure disconnects the enlarged veins of the oesophagus and stomach and reduces the risk of bleeding. Possible alternatives will be discussed by the medical team.\n\n';
-  t+='What studies show (681 children in 17 hospitals): repeat bleeding is uncommon, about 4–7 children in 100 after either operation. The shunt stops working well in about 15–16 children in 100, and some of these problems can be fixed without open surgery. It has not yet been reliably shown that one operation is better than the other.\n\n';
-  t+='After the operation, your child will need regular ultrasound checks of the vessels and follow-up with the surgeon.';
-  $('ptext').textContent=t;
+  const P=t('par'),age=$('age').value,wt=$('wt').value;
+  const who=P.who(age?fmt(+age):'',wt?fmt(+wt):'');
+  let x=P.lead(who,P.low[d.p])+'\n\n';
+  x+=(d.p==='rex'?P.rex(d.b):P[d.p])+'\n\n'+P.ev+'\n\n'+P.fu;
+  $('ptext').textContent=x;
 }
-$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('ptext').textContent);$('cpmsg').textContent='Copied'}catch(e){$('cpmsg').textContent='Could not copy: please select the text manually'}});
-evid();run();
+$('cp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('ptext').textContent);$('cpmsg').textContent=t('copied')}catch(e){$('cpmsg').textContent=t('copyErr')}});
+applyLang();
 }
 </script>
 </body>
